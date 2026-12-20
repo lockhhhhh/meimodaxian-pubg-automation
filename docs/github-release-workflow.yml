@@ -1,0 +1,61 @@
+name: Release Windows Installer
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Regression tests
+        run: |
+          npm run test
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run test:engine
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run test:e2e
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run test:updater
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        shell: pwsh
+
+      - name: Build NSIS installer
+        run: npm run dist:nsis
+
+      - name: Generate update manifest
+        run: node scripts/make-release.cjs --check-tag
+        env:
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+
+      - name: Publish GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $tag = "v$version"
+          if ($env:GITHUB_REF_NAME -ne $tag) { throw "Tag $env:GITHUB_REF_NAME does not match package version $tag" }
+          gh release create $tag `
+            "dist/MeimoDaxian-Setup-$version.exe" `
+            "dist/latest.json" `
+            "dist/SHA256SUMS.txt" `
+            --title "魅魔大仙 $tag" `
+            --notes-file "release-notes/$version.md" `
+            --verify-tag

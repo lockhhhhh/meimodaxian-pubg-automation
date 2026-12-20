@@ -1,0 +1,101 @@
+{
+  "name": "meimodaxian-pubg-automation",
+  "productName": "魅魔大仙",
+  "version": "1.0.0",
+  "description": "魅魔大仙 · PUBG AUTOMATION 桌面控制台",
+  "author": "MeimoDaxian",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "electron/main.cjs",
+  "scripts": {
+    "start": "node scripts/start-electron.cjs",
+    "test": "node tests/ui-smoke.mjs",
+    "test:engine": "node tests/engine-test.cjs",
+    "test:e2e": "node tests/e2e-fixture.cjs",
+    "test:updater": "node tests/updater-test.cjs",
+    "test:desktop": "node tests/desktop-smoke.mjs",
+    "test:desktop:updater": "node tests/desktop-updater.mjs",
+    "test:packaged": "node tests/packaged-smoke.mjs",
+    "test:all": "npm run test && npm run test:engine && npm run test:e2e && npm run test:updater && npm run test:desktop && npm run test:desktop:updater",
+    "pack": "node scripts/build-portable.cjs dir",
+    "dist": "node scripts/build-portable.cjs nsis portable",
+    "dist:portable": "node scripts/build-portable.cjs portable",
+    "dist:nsis": "node scripts/build-portable.cjs nsis",
+    "release:manifest": "node scripts/make-release.cjs"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.meimodaxian.pubgautomation",
+    "productName": "魅魔大仙",
+    "copyright": "Copyright © 2026 魅魔大仙",
+    "asar": true,
+    "compression": "maximum",
+    "directories": {
+      "output": "dist"
+    },
+    "extraResources": [
+      {
+        "from": "assets/icon.ico",
+        "to": "icon.ico"
+      },
+      {
+        "from": "automation",
+        "to": "automation",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "files": [
+      "index.html",
+      "styles.css",
+      "app.js",
+      "electron/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "executableName": "MeimoDaxian",
+      "requestedExecutionLevel": "asInvoker",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "artifactName": "MeimoDaxian-Setup-${version}.${ext}",
+      "oneClick": true,
+      "perMachine": false,
+      "allowElevation": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "魅魔大仙",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "installerHeaderIcon": "assets/icon.ico",
+      "installerLanguages": [
+        "zh_CN"
+      ]
+    },
+    "portable": {
+      "artifactName": "MeimoDaxian-${version}-portable.${ext}",
+      "requestExecutionLevel": "user"
+    }
+  }
+}

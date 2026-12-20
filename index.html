@@ -1,0 +1,1206 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <meta name="application-name" content="魅魔大仙">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>魅魔大仙 · PUBG AUTOMATION</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app" id="app" data-page="control">
+    <!-- ───────────── 侧栏 ───────────── -->
+    <aside class="sidebar">
+      <button class="brand" id="brandBtn" type="button" aria-label="魅魔大仙，返回控制台">
+        <span class="brand-logo" aria-hidden="true">魅</span>
+        <span class="brand-copy">
+          <span class="brand-line">
+            <span class="brand-name">魅魔大仙</span>
+            <span class="pro-badge">PRO</span>
+          </span>
+          <span class="brand-sub">PUBG AUTOMATION</span>
+        </span>
+      </button>
+
+      <div class="menu-label">MAIN MENU</div>
+      <nav class="nav" aria-label="主导航">
+        <button class="nav-item active" type="button" data-page="control" data-title="控制台" data-sub="运行状态与本次挂机统计">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none"><rect x="2.2" y="2.2" width="11.6" height="11.6" rx="1.3" stroke="currentColor" stroke-width="1.45"/><rect x="5.2" y="5.2" width="5.6" height="5.6" rx=".6" fill="currentColor"/></svg>
+          </span>
+          <span>控制台</span>
+        </button>
+        <button class="nav-item" type="button" data-page="detail" data-title="细节设置" data-sub="模式、对局参数与自动任务">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1.5" y="2" width="3" height="3" rx=".45"/><rect x="6.5" y="2" width="3" height="3" rx=".45"/><rect x="11.5" y="2" width="3" height="3" rx=".45"/><rect x="1.5" y="6.5" width="3" height="3" rx=".45"/><rect x="6.5" y="6.5" width="3" height="3" rx=".45"/><rect x="11.5" y="6.5" width="3" height="3" rx=".45"/><rect x="1.5" y="11" width="3" height="3" rx=".45"/><rect x="6.5" y="11" width="3" height="3" rx=".45"/><rect x="11.5" y="11" width="3" height="3" rx=".45"/></svg>
+          </span>
+          <span>细节设置</span>
+        </button>
+        <button class="nav-item" type="button" data-page="keys" data-title="按键设置" data-sub="快捷键与操作映射">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none"><rect x="1.7" y="3.6" width="12.6" height="8.8" rx="1.15" stroke="currentColor" stroke-width="1.35"/><path d="M4 6.5h1.1M6.7 6.5h1.1M9.4 6.5h1.1M4 9.1h1.1M6.7 9.1h4.8" stroke="currentColor" stroke-width="1.15" stroke-linecap="round"/></svg>
+          </span>
+          <span>按键设置</span>
+        </button>
+        <button class="nav-item" type="button" data-page="notify" data-title="通知设置" data-sub="消息提醒与推送方式">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="3.9" stroke="currentColor" stroke-width="1.3"/></svg>
+          </span>
+          <span>通知设置</span>
+        </button>
+        <button class="nav-item" type="button" data-page="notice" data-title="公告活动" data-sub="最新公告与活动信息">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none"><path d="M3.1 5.8 12.3 2.7v10.6L3.1 10.2V5.8Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><path d="M4.1 10.3c.2 1.5.6 2.7 1.4 3.2.8.4 1.7.1 2.1-.8" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>
+          </span>
+          <span>公告活动</span>
+        </button>
+        <button class="nav-item" type="button" data-page="log" data-title="更新日志" data-sub="版本更新与变更记录">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none"><rect x="3.2" y="2.1" width="9.6" height="11.8" rx="1.1" stroke="currentColor" stroke-width="1.35"/><path d="M5.6 8h4.8M5.6 10.5h4.8" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
+          </span>
+          <span>更新日志</span>
+        </button>
+        <button class="nav-item" type="button" data-page="account" data-title="自动换号" data-sub="账号轮换与切换策略">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none"><path d="M4.3 5.2h7.4l-1.7-1.8M11.7 10.8H4.3l1.7 1.8" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/><circle cx="4.1" cy="8" r="1.35" stroke="currentColor" stroke-width="1.25"/></svg>
+          </span>
+          <span>自动换号</span>
+        </button>
+        <button class="nav-item" type="button" data-page="tools" data-title="工具操作" data-sub="常用工具与快捷操作">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none"><circle cx="7.2" cy="7.2" r="4.1" stroke="currentColor" stroke-width="1.4"/><path d="m10.3 10.3 3.1 3.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </span>
+          <span>工具操作</span>
+        </button>
+        <button class="nav-item" type="button" data-page="appearance" data-title="外观设置" data-sub="主题、配色与界面偏好">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none"><path d="m8 2.1 5.3 5.9L8 13.9 2.7 8 8 2.1Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="8" cy="8" r="1.45" stroke="currentColor" stroke-width="1.25"/></svg>
+          </span>
+          <span>外观设置</span>
+        </button>
+      </nav>
+
+    </aside>
+
+    <!-- ───────────── 主区域 ───────────── -->
+    <div class="main">
+      <header class="topbar">
+        <div class="breadcrumb" aria-label="当前位置">
+          <span class="crumb-root">控制中心</span>
+          <span class="crumb-sep" aria-hidden="true">/</span>
+          <strong id="crumbCurrent">控制台</strong>
+        </div>
+
+        <div class="topbar-right">
+          <div class="status-pill" id="globalStatus" role="status" aria-live="polite">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="globalStatusText">已停止</span>
+          </div>
+          <span class="version" id="versionTag">v1.0.0</span>
+          <div class="window-actions" aria-label="窗口控制">
+            <button class="win-btn" id="minBtn" type="button" aria-label="最小化窗口" title="最小化">
+              <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.3 6h7.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            </button>
+            <button class="win-btn max-btn" id="maxBtn" type="button" aria-label="最大化窗口" title="最大化">
+              <svg class="max-icon" viewBox="0 0 12 12" fill="none" aria-hidden="true"><rect x="2.4" y="2.4" width="7.2" height="7.2" rx=".8" stroke="currentColor" stroke-width="1.35"/></svg>
+              <svg class="restore-icon" viewBox="0 0 12 12" fill="none" aria-hidden="true"><rect x="2.1" y="3.9" width="6" height="6" rx=".7" stroke="currentColor" stroke-width="1.25"/><path d="M4.1 3.7V2.5c0-.3.2-.5.5-.5h4.9c.3 0 .5.2.5.5v4.9c0 .3-.2.5-.5.5H8.3" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>
+            </button>
+            <button class="win-btn win-close" id="closeBtn" type="button" aria-label="关闭窗口" title="关闭">
+              <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="m2.6 2.6 6.8 6.8M9.4 2.6 2.6 9.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- ══════════ 控制台 ══════════ -->
+        <section class="page page-control active" id="page-control" aria-labelledby="controlTitle">
+          <div class="page-head head-neutral">
+            <h1 id="controlTitle">控制台</h1>
+            <p>运行状态与本次挂机统计</p>
+            <span class="head-note">数据实时更新</span>
+          </div>
+
+          <div class="control-body">
+            <section class="panel automation-panel" aria-label="自动化控制">
+              <div class="automation-copy">
+                <span class="eyebrow">AUTOMATION</span>
+                <div class="automation-title" id="automationTitle">自动化待启动</div>
+                <div class="automation-sub" id="automationSub">外部 OCR 自动化 · 自动连接 TslGame.exe</div>
+              </div>
+              <div class="automation-actions">
+                <button class="btn btn-start" id="startBtn" type="button">
+                  <svg viewBox="0 0 10 12" aria-hidden="true"><path d="M1.4 1.1 9 6l-7.6 4.9V1.1Z" fill="currentColor"/></svg>
+                  <span>启动</span>
+                  <span class="hotkey">F10</span>
+                </button>
+                <button class="btn btn-stop" id="stopBtn" type="button" disabled>
+                  <span class="stop-square" aria-hidden="true"></span>
+                  <span>停止</span>
+                </button>
+              </div>
+            </section>
+
+            <section class="panel stats-panel" aria-label="本次挂机统计">
+              <div class="stats-grid">
+                <div class="stat">
+                  <span class="stat-label">运行时长</span>
+                  <span class="stat-value stat-time" id="statTime">00:00:00</span>
+                </div>
+                <div class="stat">
+                  <span class="stat-label">完成局数</span>
+                  <span class="stat-value" id="statMatches">0</span>
+                </div>
+                <div class="stat">
+                  <span class="stat-label">获得 BP</span>
+                  <span class="stat-value" id="statBp">0</span>
+                </div>
+                <div class="stat">
+                  <span class="stat-label">通行证经验</span>
+                  <span class="stat-value" id="statPass">0</span>
+                </div>
+                <div class="stat">
+                  <span class="stat-label">生存经验</span>
+                  <span class="stat-value" id="statSurvival">0</span>
+                </div>
+                <div class="stat">
+                  <span class="stat-label">当前等级</span>
+                  <span class="stat-value" id="statLevel">0</span>
+                </div>
+                <div class="stat">
+                  <span class="stat-label">击杀</span>
+                  <span class="stat-value" id="statKills">0</span>
+                </div>
+                <div class="stat">
+                  <span class="stat-label">伤害</span>
+                  <span class="stat-value" id="statDamage">0</span>
+                </div>
+              </div>
+            </section>
+
+            <div class="runtime-grid">
+              <section class="panel game-panel" aria-labelledby="gamePreviewTitle">
+                <div class="game-head">
+                  <h2 id="gamePreviewTitle">游戏画面</h2>
+                  <span class="game-state" id="gameStateChip">待连接</span>
+                </div>
+                <div class="game-stage" id="gameStage">
+                  <img id="gameFrame" alt="PUBG 实时画面预览" hidden>
+                  <div class="game-placeholder" id="gamePlaceholder">
+                    <div class="game-placeholder-icon" aria-hidden="true">
+                      <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="8.5" stroke="currentColor" stroke-width="1.4"/><path d="M16 3.5v6M16 22.5v6M3.5 16h6M22.5 16h6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="16" cy="16" r="1.8" fill="currentColor"/></svg>
+                    </div>
+                    <strong id="gamePlaceholderTitle">尚未连接游戏</strong>
+                    <span id="gamePlaceholderDesc">启动后自动查找 TslGame.exe<br>实时截屏 · OCR 识别 · 外部输入</span>
+                  </div>
+                  <div class="game-hud" id="gameHud" hidden>
+                    <span class="game-hud-state" id="gameHudState">大厅</span>
+                    <span class="game-hud-size" id="gameHudSize">0×0</span>
+                  </div>
+                </div>
+                <div class="game-foot">
+                  <span class="game-foot-dot" id="gameFootDot" aria-hidden="true"></span>
+                  <span class="game-foot-text" id="gameFootText">等待自动化启动</span>
+                  <span class="game-foot-target" id="gameTargetText"></span>
+                </div>
+              </section>
+
+              <section class="panel log-panel" aria-labelledby="logTitle">
+                <div class="log-head">
+                  <h2 id="logTitle">运行日志</h2>
+                  <button class="log-clear" id="clearLogBtn" type="button">清空</button>
+                </div>
+                <div class="log-scroll" id="logScroll">
+                  <div class="log-lines" id="logLines" role="log" aria-live="polite" aria-atomic="false">
+                    <div class="log-line"><span class="log-time">[12:05:47]</span> <span>[日志] 魅魔大仙 v1.0.0 启动成功，等待启动自动化</span></div>
+                    <div class="log-line"><span class="log-time">[12:05:47]</span> <span class="log-check" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><rect x="1.3" y="1.3" width="9.4" height="9.4" rx="1.3" stroke="currentColor" stroke-width="1.2"/><path d="m3.4 6 1.8 1.8 3.5-3.7" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg></span> <span>热键监听器已启动 · F10 启动 / F9 停止</span></div>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <!-- ══════════ 细节设置 ══════════ -->
+        <section class="page page-detail" id="page-detail" aria-labelledby="detailTitle">
+          <div class="page-head head-accent">
+            <h1 id="detailTitle">细节设置</h1>
+            <p>模式、对局参数与自动任务</p>
+            <span class="head-note" id="saveState" role="status" aria-live="polite">配置已自动保存</span>
+          </div>
+
+          <div class="detail-grid">
+            <!-- 01 运行模式 -->
+            <section class="panel pad-left" aria-labelledby="modeHeading">
+              <div class="panel-head">
+                <span class="panel-num">01</span>
+                <h2 id="modeHeading">运行模式</h2>
+              </div>
+              <div class="mode-grid" role="group" aria-label="运行模式">
+                <button class="mode-card" type="button" data-mode="normal" aria-pressed="true">
+                  <span class="mode-icon" aria-hidden="true">
+                    <svg viewBox="0 0 18 18"><path d="M2.4 2.2 15.4 9 2.4 15.8V2.2Z" fill="currentColor"/></svg>
+                  </span>
+                  <span class="mode-text">
+                    <span class="mode-title">普通模式</span>
+                    <span class="mode-sub">标准自动流程</span>
+                  </span>
+                  <span class="switch" aria-hidden="true"></span>
+                </button>
+                <button class="mode-card" type="button" data-mode="ranked" aria-pressed="false">
+                  <span class="mode-icon icon-medal" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" fill="none"><path d="M5.2 2.2h9.6v4.2a4.8 4.8 0 0 1-9.6 0V2.2Z" fill="currentColor" fill-opacity=".92"/><path d="M7.4 2.3 6.1 7.1M12.6 2.3l1.3 4.8M10 5.1v2.6" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/><path d="M6.6 12.8 5.9 18h8.2l-.7-5.2" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.4 15.4h5.2" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/></svg>
+                  </span>
+                  <span class="mode-text">
+                    <span class="mode-title">竞技模式</span>
+                    <span class="mode-sub">竞技结算流程</span>
+                  </span>
+                  <span class="switch" aria-hidden="true"></span>
+                </button>
+                <button class="mode-card" type="button" data-mode="arcade" aria-pressed="false">
+                  <span class="mode-icon icon-arcade" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" fill="none"><rect x="2.2" y="2.2" width="5" height="5" rx="2.1" stroke="currentColor" stroke-width="1.5"/><rect x="12.8" y="2.2" width="5" height="5" rx="2.1" stroke="currentColor" stroke-width="1.5"/><rect x="2.2" y="12.8" width="5" height="5" rx="2.1" stroke="currentColor" stroke-width="1.5"/><rect x="12.8" y="12.8" width="5" height="5" rx="2.1" stroke="currentColor" stroke-width="1.5"/><path d="M7.2 4.7h5.6M7.2 15.3h5.6M4.7 7.2v5.6M15.3 7.2v5.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  </span>
+                  <span class="mode-text">
+                    <span class="mode-title">街机模式</span>
+                    <span class="mode-sub">按设定局数运行</span>
+                  </span>
+                  <span class="switch" aria-hidden="true"></span>
+                </button>
+                <button class="mode-card" type="button" data-mode="coords" aria-pressed="true">
+                  <span class="mode-icon icon-coords" aria-hidden="true">
+                    <svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="3.2" stroke="currentColor" stroke-width="1.25"/><circle cx="9" cy="9" r=".95" fill="currentColor"/><path d="M9 1.8v4.1M9 12.1v4.1M1.8 9h4.1M12.1 9h4.1" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>
+                  </span>
+                  <span class="mode-text">
+                    <span class="mode-title">本地坐标</span>
+                    <span class="mode-sub">自定义点位</span>
+                  </span>
+                  <span class="switch" aria-hidden="true"></span>
+                </button>
+              </div>
+            </section>
+
+            <!-- 02 对局参数 -->
+            <section class="panel pad-right" aria-labelledby="paramsHeading">
+              <div class="panel-head">
+                <span class="panel-num">02</span>
+                <h2 id="paramsHeading">对局参数</h2>
+              </div>
+              <div class="params-grid">
+                <label class="field">
+                  <span class="field-label">地图选择</span>
+                  <span class="select-wrap">
+                    <select id="paramMap" data-setting="map" aria-label="地图选择">
+                      <option value="萨诺">萨诺</option>
+                      <option value="艾伦格">艾伦格</option>
+                      <option value="米拉玛">米拉玛</option>
+                      <option value="维寒迪">维寒迪</option>
+                      <option value="泰戈">泰戈</option>
+                      <option value="荣都">荣都</option>
+                    </select>
+                  </span>
+                </label>
+                <label class="field">
+                  <span class="field-label">跑毒模式</span>
+                  <span class="select-wrap">
+                    <select id="paramZone" data-setting="zone" aria-label="跑毒模式">
+                      <option value="进毒圈">进毒圈</option>
+                      <option value="卡毒边">卡毒边</option>
+                      <option value="提前进圈">提前进圈</option>
+                    </select>
+                  </span>
+                </label>
+                <label class="field">
+                  <span class="field-label">视角选择</span>
+                  <span class="select-wrap">
+                    <select id="paramPerspective" data-setting="perspective" aria-label="视角选择">
+                      <option value="第三人称">第三人称</option>
+                      <option value="第一人称">第一人称</option>
+                    </select>
+                  </span>
+                </label>
+                <label class="field">
+                  <span class="field-label">队伍模式</span>
+                  <span class="select-wrap">
+                    <select id="paramSquad" data-setting="squad" aria-label="队伍模式">
+                      <option value="单人四排">单人四排</option>
+                      <option value="单排">单排</option>
+                      <option value="双排">双排</option>
+                      <option value="四排">四排</option>
+                    </select>
+                  </span>
+                </label>
+                <label class="field">
+                  <span class="field-label">键鼠方式</span>
+                  <span class="select-wrap">
+                    <select id="paramControls" data-setting="controls" aria-label="键鼠方式">
+                      <option value="方式一">方式一</option>
+                      <option value="方式二">方式二</option>
+                      <option value="方式三">方式三</option>
+                    </select>
+                  </span>
+                </label>
+                <label class="field">
+                  <span class="field-label">截图方式</span>
+                  <span class="select-wrap">
+                    <select id="paramCapture" data-setting="capture" aria-label="截图方式">
+                      <option value="方式一">方式一</option>
+                      <option value="方式二">方式二</option>
+                    </select>
+                  </span>
+                </label>
+              </div>
+            </section>
+
+            <!-- 03 高级功能 -->
+            <section class="panel pad-left" aria-labelledby="advancedHeading">
+              <div class="panel-head">
+                <span class="panel-num">03</span>
+                <h2 id="advancedHeading">高级功能</h2>
+              </div>
+              <div class="feature-list">
+                <div class="feature-card">
+                  <div class="feature-copy">
+                    <div class="feature-title">组队模式</div>
+                    <div class="feature-sub">队伍标记识别</div>
+                  </div>
+                  <button class="switch toggle" type="button" role="switch" aria-checked="false" data-toggle="teamEnabled" aria-label="组队模式"></button>
+                </div>
+                <div class="feature-card">
+                  <div class="feature-copy">
+                    <div class="feature-title">生存优先</div>
+                    <div class="feature-sub">经验点位分配</div>
+                  </div>
+                  <button class="switch toggle" type="button" role="switch" aria-checked="true" data-toggle="survivalFirst" aria-label="生存优先"></button>
+                </div>
+                <div class="feature-card">
+                  <div class="feature-copy">
+                    <div class="feature-title">自动举报</div>
+                    <div class="feature-sub">赛后自动处理</div>
+                  </div>
+                  <button class="switch toggle" type="button" role="switch" aria-checked="true" data-toggle="autoReport" aria-label="自动举报"></button>
+                </div>
+              </div>
+            </section>
+
+            <!-- 04 自动任务 -->
+            <section class="panel pad-right" aria-labelledby="tasksHeading">
+              <div class="panel-head">
+                <span class="panel-num">04</span>
+                <h2 id="tasksHeading">自动任务</h2>
+              </div>
+              <div class="task-grid">
+                <div class="task-card">
+                  <span class="task-label">二级密码</span>
+                  <span class="password-wrap">
+                    <input class="task-input password-input" id="secondPassword" type="text" inputmode="numeric" maxlength="12" value="050312" autocomplete="off" spellcheck="false" aria-label="二级密码">
+                    <button class="eye-btn" id="eyeBtn" type="button" aria-label="隐藏二级密码" aria-pressed="false">
+                      <svg viewBox="0 0 18 12" fill="none" aria-hidden="true">
+                        <path d="M1.2 6S4.2 1.4 9 1.4 16.8 6 16.8 6 13.8 10.6 9 10.6 1.2 6 1.2 6Z" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/>
+                        <circle cx="9" cy="6" r="1.8" fill="currentColor"/>
+                        <path class="eye-slash" d="M2.3 10.8 15.7 1.2" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/>
+                      </svg>
+                    </button>
+                  </span>
+                </div>
+                <div class="task-card">
+                  <span class="task-label">定时关机</span>
+                  <span class="task-inline">
+                    <input class="task-input mini-input" id="shutdownTime" type="text" inputmode="numeric" maxlength="4" aria-label="定时关机时间">
+                    <button class="switch toggle" type="button" role="switch" aria-checked="false" data-toggle="shutdownEnabled" aria-label="定时关机"></button>
+                  </span>
+                </div>
+                <div class="task-card">
+                  <span class="task-label">定时补给</span>
+                  <span class="task-inline">
+                    <input class="task-input supply-input" id="supplyValue" type="text" maxlength="3" value="1点" aria-label="定时补给">
+                    <button class="switch toggle" type="button" role="switch" aria-checked="true" data-toggle="supplyEnabled" aria-label="定时补给"></button>
+                  </span>
+                </div>
+                <div class="task-card">
+                  <span class="task-label">待机局数</span>
+                  <span class="task-inline">
+                    <input class="task-input standby-input" id="standbyValue" type="text" inputmode="numeric" maxlength="4" value="10" aria-label="待机局数">
+                    <span class="task-unit">局</span>
+                  </span>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- ══════════ 按键设置 ══════════ -->
+        <section class="page page-keys" id="page-keys" aria-labelledby="keysTitle">
+          <div class="page-head head-accent">
+            <h1 id="keysTitle">按键设置</h1>
+            <p>快捷键与操作映射</p>
+            <span class="head-note">修改即时生效</span>
+          </div>
+          <div class="subpage-body">
+            <div class="subpage-grid cols-2">
+              <section class="panel subpanel" aria-labelledby="globalHotkeysTitle">
+                <div class="subpanel-head">
+                  <div class="subpanel-head-left">
+                    <h2 id="globalHotkeysTitle">全局热键</h2>
+                    <span class="subpanel-tag">HOTKEYS</span>
+                  </div>
+                  <button class="btn-text" id="resetHotkeysBtn" type="button">恢复默认</button>
+                </div>
+                <div class="subpanel-body">
+                  <div class="hotkey-list" id="hotkeyList">
+                    <div class="hotkey-row" data-action="start">
+                      <span class="hotkey-icon" aria-hidden="true">
+                        <svg viewBox="0 0 16 16"><path d="M4.2 2.6 13 8l-8.8 5.4V2.6Z" fill="currentColor"/></svg>
+                      </span>
+                      <div class="hotkey-copy">
+                        <div class="hotkey-name">启动自动化</div>
+                        <div class="hotkey-desc">在主界面快速开始本轮任务</div>
+                      </div>
+                      <button class="key-cap" type="button" data-key-action="start" aria-label="修改启动自动化热键">F10</button>
+                      <button class="key-clear" type="button" data-clear-action="start" title="清除热键" aria-label="清除启动自动化热键">
+                        <svg viewBox="0 0 10 10" fill="none"><path d="M2 2l6 6M8 2 2 8" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
+                      </button>
+                    </div>
+                    <div class="hotkey-row" data-action="stop">
+                      <span class="hotkey-icon" aria-hidden="true">
+                        <svg viewBox="0 0 16 16"><rect x="3.6" y="3.6" width="8.8" height="8.8" rx="1.4" fill="currentColor"/></svg>
+                      </span>
+                      <div class="hotkey-copy">
+                        <div class="hotkey-name">停止自动化</div>
+                        <div class="hotkey-desc">立即结束当前自动化流程</div>
+                      </div>
+                      <button class="key-cap" type="button" data-key-action="stop" aria-label="修改停止自动化热键">F9</button>
+                      <button class="key-clear" type="button" data-clear-action="stop" title="清除热键" aria-label="清除停止自动化热键">
+                        <svg viewBox="0 0 10 10" fill="none"><path d="M2 2l6 6M8 2 2 8" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
+                      </button>
+                    </div>
+                    <div class="hotkey-row" data-action="supply">
+                      <span class="hotkey-icon" aria-hidden="true">
+                        <svg viewBox="0 0 16 16" fill="none"><path d="M8 2.3c2.7 0 4.8 1.9 4.8 4.5 0 3.1-2.8 5-4.8 6.9-2-1.9-4.8-3.8-4.8-6.9 0-2.6 2.1-4.5 4.8-4.5Z" stroke="currentColor" stroke-width="1.3"/><path d="M8 4.8v4.6M5.7 7.1h4.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                      </span>
+                      <div class="hotkey-copy">
+                        <div class="hotkey-name">一键补给</div>
+                        <div class="hotkey-desc">切换定时补给的启用状态</div>
+                      </div>
+                      <button class="key-cap" type="button" data-key-action="supply" aria-label="修改一键补给热键">F8</button>
+                      <button class="key-clear" type="button" data-clear-action="supply" title="清除热键" aria-label="清除一键补给热键">
+                        <svg viewBox="0 0 10 10" fill="none"><path d="M2 2l6 6M8 2 2 8" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
+                      </button>
+                    </div>
+                    <div class="hotkey-row" data-action="capture">
+                      <span class="hotkey-icon" aria-hidden="true">
+                        <svg viewBox="0 0 16 16" fill="none"><rect x="2" y="3.8" width="12" height="8.4" rx="1.5" stroke="currentColor" stroke-width="1.25"/><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.25"/><path d="M5.5 3.8 6.3 2.5h3.4l.8 1.3" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></svg>
+                      </span>
+                      <div class="hotkey-copy">
+                        <div class="hotkey-name">截取当前画面</div>
+                        <div class="hotkey-desc">执行一次截图方式测试</div>
+                      </div>
+                      <button class="key-cap" type="button" data-key-action="capture" aria-label="修改截取当前画面热键">F7</button>
+                      <button class="key-clear" type="button" data-clear-action="capture" title="清除热键" aria-label="清除截取当前画面热键">
+                        <svg viewBox="0 0 10 10" fill="none"><path d="M2 2l6 6M8 2 2 8" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
+                      </button>
+                    </div>
+                    <div class="hotkey-row" data-action="panel">
+                      <span class="hotkey-icon" aria-hidden="true">
+                        <svg viewBox="0 0 16 16" fill="none"><rect x="2.2" y="2.8" width="11.6" height="10.4" rx="1.4" stroke="currentColor" stroke-width="1.25"/><path d="M2.7 5.6h10.6" stroke="currentColor" stroke-width="1.15"/><circle cx="4.4" cy="4.2" r=".55" fill="currentColor"/><circle cx="6.2" cy="4.2" r=".55" fill="currentColor"/></svg>
+                      </span>
+                      <div class="hotkey-copy">
+                        <div class="hotkey-name">显示 / 隐藏面板</div>
+                        <div class="hotkey-desc">快速显示或收起主面板</div>
+                      </div>
+                      <button class="key-cap" type="button" data-key-action="panel" aria-label="修改显示隐藏面板热键">F6</button>
+                      <button class="key-clear" type="button" data-clear-action="panel" title="清除热键" aria-label="清除显示隐藏面板热键">
+                        <svg viewBox="0 0 10 10" fill="none"><path d="M2 2l6 6M8 2 2 8" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
+                      </button>
+                    </div>
+                    <div class="hotkey-row" data-action="switch">
+                      <span class="hotkey-icon" aria-hidden="true">
+                        <svg viewBox="0 0 16 16" fill="none"><path d="M4.2 5.1h7.6l-1.8-1.8M11.8 10.9H4.2l1.8 1.8" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </span>
+                      <div class="hotkey-copy">
+                        <div class="hotkey-name">切换账号</div>
+                        <div class="hotkey-desc">立即切换到下一个可用账号</div>
+                      </div>
+                      <button class="key-cap" type="button" data-key-action="switch" aria-label="修改切换账号热键">F5</button>
+                      <button class="key-clear" type="button" data-clear-action="switch" title="清除热键" aria-label="清除切换账号热键">
+                        <svg viewBox="0 0 10 10" fill="none"><path d="M2 2l6 6M8 2 2 8" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="key-hint">
+                    <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><circle cx="6" cy="6" r="4.5" stroke="currentColor" stroke-width="1.15"/><path d="M6 5.2v3M6 3.4v.1" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
+                    <span>点击右侧按键后直接按下新按键；按 Esc 取消录制。新按键与已有热键冲突时，会自动与对应动作交换。</span>
+                  </div>
+                </div>
+              </section>
+
+              <section class="panel subpanel" aria-labelledby="keymapTitle">
+                <div class="subpanel-head">
+                  <div class="subpanel-head-left">
+                    <h2 id="keymapTitle">操作映射</h2>
+                    <span class="subpanel-tag">KEYMAP</span>
+                  </div>
+                  <span class="fixed-note"><i></i>参考键位</span>
+                </div>
+                <div class="subpanel-body">
+                  <div class="keymap-grid">
+                    <div class="keymap-item">
+                      <div><div class="keymap-name">移动</div><div class="keymap-note">前后左右方向</div></div>
+                      <span class="keycap-group"><span class="key-cap">W</span><span class="key-cap">A</span><span class="key-cap">S</span><span class="key-cap">D</span></span>
+                    </div>
+                    <div class="keymap-item">
+                      <div><div class="keymap-name">冲刺</div><div class="keymap-note">按住加速奔跑</div></div>
+                      <span class="keycap-group"><span class="key-cap">Shift</span></span>
+                    </div>
+                    <div class="keymap-item">
+                      <div><div class="keymap-name">下蹲</div><div class="keymap-note">降低身体姿态</div></div>
+                      <span class="keycap-group"><span class="key-cap">Ctrl</span></span>
+                    </div>
+                    <div class="keymap-item">
+                      <div><div class="keymap-name">跳跃</div><div class="keymap-note">翻越与起跳</div></div>
+                      <span class="keycap-group"><span class="key-cap">Space</span></span>
+                    </div>
+                    <div class="keymap-item">
+                      <div><div class="keymap-name">自由视角</div><div class="keymap-note">按住环顾四周</div></div>
+                      <span class="keycap-group"><span class="key-cap">Alt</span></span>
+                    </div>
+                    <div class="keymap-item">
+                      <div><div class="keymap-name">背包</div><div class="keymap-note">打开物品栏</div></div>
+                      <span class="keycap-group"><span class="key-cap">Tab</span></span>
+                    </div>
+                    <div class="keymap-item">
+                      <div><div class="keymap-name">地图</div><div class="keymap-note">查看战场全貌</div></div>
+                      <span class="keycap-group"><span class="key-cap">M</span></span>
+                    </div>
+                    <div class="keymap-item">
+                      <div><div class="keymap-name">交互</div><div class="keymap-note">拾取、开门与乘坐</div></div>
+                      <span class="keycap-group"><span class="key-cap">F</span></span>
+                    </div>
+                  </div>
+                  <div class="key-hint">
+                    <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2 6.2 4.8 9l5.2-5.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span>操作映射为游戏内默认键位，仅作对照参考；全局热键会保存到本机并立即生效。</span>
+                  </div>
+                  <div class="mini-preview" style="margin-top: 10px;">
+                    <div class="mini-preview-label">CURRENT PROFILE</div>
+                    <div class="form-row">
+                      <div class="form-copy">
+                        <span class="form-label">当前热键方案</span>
+                        <span class="form-help" id="hotkeyProfileHelp">默认方案 · 6 个全局热键</span>
+                      </div>
+                      <span class="status-pill"><span class="status-dot"></span><span id="hotkeyProfileState">监听中</span></span>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <!-- ══════════ 通知设置 ══════════ -->
+        <section class="page page-notify" id="page-notify" aria-labelledby="notifyTitle">
+          <div class="page-head head-accent">
+            <h1 id="notifyTitle">通知设置</h1>
+            <p>消息提醒与推送方式</p>
+            <span class="head-note">配置已自动保存</span>
+          </div>
+          <div class="subpage-body">
+            <div class="subpage-grid cols-2">
+              <section class="panel subpanel" aria-labelledby="notifyEventsTitle">
+                <div class="subpanel-head">
+                  <div class="subpanel-head-left">
+                    <h2 id="notifyEventsTitle">提醒事件</h2>
+                    <span class="subpanel-tag">EVENTS</span>
+                  </div>
+                </div>
+                <div class="subpanel-body">
+                  <div class="notify-list">
+                    <div class="notify-row">
+                      <span class="notify-mark" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4.2 2.6 13 8l-8.8 5.4V2.6Z" fill="currentColor"/></svg></span>
+                      <div class="notify-copy"><div class="notify-title">启动与停止提醒</div><div class="notify-desc">本轮任务开始或结束时告知我</div></div>
+                      <button class="switch toggle" type="button" role="switch" aria-checked="true" data-toggle="notifyStartStop" aria-label="启动与停止提醒"></button>
+                    </div>
+                    <div class="notify-row">
+                      <span class="notify-mark" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M8 2.2 13.4 4v3.8c0 3-2.2 5.1-5.4 6.3-3.2-1.2-5.4-3.3-5.4-6.3V4L8 2.2Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="m5.7 8 1.5 1.5 3-3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                      <div class="notify-copy"><div class="notify-title">对局完成通知</div><div class="notify-desc">每完成一轮任务后汇总本局数据</div></div>
+                      <button class="switch toggle" type="button" role="switch" aria-checked="true" data-toggle="notifyMatch" aria-label="对局完成通知"></button>
+                    </div>
+                    <div class="notify-row">
+                      <span class="notify-mark" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M8 2.3 14 13H2L8 2.3Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M8 6.2v3.2M8 11.2v.1" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg></span>
+                      <div class="notify-copy"><div class="notify-title">异常中断提醒</div><div class="notify-desc">任务被意外中断时第一时间提示</div></div>
+                      <button class="switch toggle" type="button" role="switch" aria-checked="true" data-toggle="notifyError" aria-label="异常中断提醒"></button>
+                    </div>
+                    <div class="notify-row">
+                      <span class="notify-mark" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><rect x="2.5" y="3" width="11" height="10.4" rx="1.6" stroke="currentColor" stroke-width="1.3"/><path d="M5 6h6M5 8.5h4M5 11h2.4" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg></span>
+                      <div class="notify-copy"><div class="notify-title">每日任务汇总</div><div class="notify-desc">每日 21:00 汇总当天完成情况</div></div>
+                      <button class="switch toggle" type="button" role="switch" aria-checked="false" data-toggle="notifyDaily" aria-label="每日任务汇总"></button>
+                    </div>
+                  </div>
+                  <div class="key-hint">
+                    <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><circle cx="6" cy="6" r="4.5" stroke="currentColor" stroke-width="1.15"/><path d="M6 5.2v3M6 3.4v.1" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
+                    <span>事件提醒负责决定「何时提醒」，右侧推送方式决定「如何提醒」。两项同时开启时才会触发提示。</span>
+                  </div>
+                </div>
+              </section>
+
+              <section class="panel subpanel" aria-labelledby="notifyStyleTitle">
+                <div class="subpanel-head">
+                  <div class="subpanel-head-left">
+                    <h2 id="notifyStyleTitle">推送方式</h2>
+                    <span class="subpanel-tag">DELIVERY</span>
+                  </div>
+                </div>
+                <div class="subpanel-body">
+                  <div class="form-stack">
+                    <div class="form-row">
+                      <div class="form-copy">
+                        <span class="form-label">通知渠道</span>
+                        <span class="form-help">选择消息呈现的位置</span>
+                      </div>
+                      <label class="select-wrap" style="width: 126px; flex: 0 0 126px;">
+                        <select id="notifyChannel" aria-label="通知渠道">
+                          <option value="应用内提示">应用内提示</option>
+                          <option value="系统通知">系统通知</option>
+                          <option value="静默记录">静默记录</option>
+                        </select>
+                      </label>
+                    </div>
+                    <div class="form-row">
+                      <div class="form-copy">
+                        <span class="form-label">提示音</span>
+                        <span class="form-help">收到通知时播放轻提示音</span>
+                      </div>
+                      <button class="switch toggle" type="button" role="switch" aria-checked="true" data-toggle="notifySound" aria-label="提示音"></button>
+                    </div>
+                    <div class="volume-row" id="volumeRow">
+                      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 6h2.4L8.5 3.4v9.2L5.4 10H3V6Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M10.7 5.8a3.2 3.2 0 0 1 0 4.4M12.4 4.1a5.6 5.6 0 0 1 0 7.8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+                      <input id="notifyVolume" type="range" min="0" max="100" step="5" value="70" aria-label="提示音音量">
+                      <span class="volume-value" id="notifyVolumeValue">70%</span>
+                    </div>
+                    <div class="divider"></div>
+                    <div class="form-row align-start">
+                      <div class="form-copy">
+                        <span class="form-label">免打扰时段</span>
+                        <span class="form-help">开启后，该时段内只保留应用内记录</span>
+                      </div>
+                      <button class="switch toggle" type="button" role="switch" aria-checked="false" data-toggle="dndEnabled" aria-label="免打扰时段"></button>
+                    </div>
+                    <div class="form-row" id="dndTimeRow">
+                      <div class="form-copy"><span class="form-label">起止时间</span><span class="form-help">跨午夜时段会自动识别</span></div>
+                      <div class="time-range">
+                        <input id="dndStart" type="time" value="23:00" aria-label="免打扰开始时间">
+                        <span>至</span>
+                        <input id="dndEnd" type="time" value="08:00" aria-label="免打扰结束时间">
+                      </div>
+                    </div>
+                  </div>
+                  <div class="notify-actions">
+                    <button class="btn-primary" id="testNotifyBtn" type="button">
+                      <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2 6h2l1.5-3v6L4 6H2V4.5h4.2" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.2 4.1a2.7 2.7 0 0 1 0 3.8M9.6 2.8a4.6 4.6 0 0 1 0 6.4" stroke="currentColor" stroke-width="1.15" stroke-linecap="round"/></svg>
+                      发送测试通知
+                    </button>
+                    <button class="btn-soft" id="notifyResetBtn" type="button">恢复默认</button>
+                  </div>
+                  <div class="mini-preview" id="notifyPreview">
+                    <div class="mini-preview-label">NOTIFICATION PREVIEW</div>
+                    <div class="mini-toast">
+                      <span class="mini-toast-icon" id="notifyPreviewIcon" aria-hidden="true">魅</span>
+                      <div>
+                        <div class="mini-toast-title" id="notifyPreviewTitle">自动化任务已完成</div>
+                        <div class="mini-toast-text" id="notifyPreviewText">本轮完成 1 局 · 预计获得 BP 420 · 点击查看统计</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <!-- ══════════ 公告活动 ══════════ -->
+        <section class="page page-notice" id="page-notice" aria-labelledby="noticeTitle">
+          <div class="page-head head-accent">
+            <h1 id="noticeTitle">公告活动</h1>
+            <p>最新公告与活动信息</p>
+            <span class="head-note">最近更新 2026-12-18</span>
+          </div>
+          <div class="subpage-body">
+            <div class="subpage-grid">
+              <section class="panel subpanel" aria-labelledby="noticeListTitle">
+                <div class="subpanel-head">
+                  <div class="subpanel-head-left">
+                    <h2 id="noticeListTitle">消息中心</h2>
+                    <span class="subpanel-tag">BULLETIN</span>
+                  </div>
+                  <span class="subpanel-desc">点击任意条目查看完整内容</span>
+                </div>
+                <div class="subpanel-body">
+                  <div class="notice-toolbar">
+                    <div class="seg-tabs" id="noticeTabs" role="tablist" aria-label="公告分类">
+                      <button class="seg-tab active" type="button" role="tab" aria-selected="true" data-filter="all">全部</button>
+                      <button class="seg-tab" type="button" role="tab" aria-selected="false" data-filter="notice">公告</button>
+                      <button class="seg-tab" type="button" role="tab" aria-selected="false" data-filter="activity">活动</button>
+                      <button class="seg-tab" type="button" role="tab" aria-selected="false" data-filter="update">更新</button>
+                    </div>
+                    <span class="notice-count" id="noticeCount">共 4 条消息</span>
+                  </div>
+                  <div class="notice-list" id="noticeList"></div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <!-- ══════════ 更新日志 ══════════ -->
+        <section class="page page-log" id="page-log" aria-labelledby="changelogTitle">
+          <div class="page-head head-accent">
+            <h1 id="changelogTitle">更新日志</h1>
+            <p>版本更新与变更记录</p>
+            <span class="head-note">当前版本 v1.0.0</span>
+          </div>
+          <div class="subpage-body">
+            <div class="subpage-grid">
+              <section class="panel subpanel" aria-labelledby="changelogPanelTitle">
+                <div class="subpanel-head">
+                  <div class="subpanel-head-left">
+                    <h2 id="changelogPanelTitle">版本记录</h2>
+                    <span class="subpanel-tag">CHANGELOG</span>
+                  </div>
+                  <button class="btn-soft" id="checkUpdateBtn" type="button">
+                    <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M10 5.7A4 4 0 1 1 8.8 2.8M10.3 1.8v2.6H7.7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span id="checkUpdateLabel">检查更新</span>
+                  </button>
+                </div>
+                <div class="subpanel-body">
+                  <div class="changelog-wrap">
+                    <section class="update-center" id="updateCenter" data-status="idle" aria-label="在线更新">
+                      <div class="update-head">
+                        <div class="update-heading">
+                          <span class="update-eyebrow">ONLINE UPDATE</span>
+                          <div class="update-title-row">
+                            <strong id="updateStatusTitle">在线更新</strong>
+                            <span class="update-pill" id="updateStatusPill">待检查</span>
+                          </div>
+                          <p class="update-summary" id="updateSummary">通过多条 GitHub 镜像线路检查新版本，下载后校验并覆盖安装。</p>
+                        </div>
+                        <div class="update-versions" aria-label="版本信息">
+                          <div class="update-version-cell">
+                            <span>当前版本</span>
+                            <strong id="updateCurrentVersion">v1.0.0</strong>
+                          </div>
+                          <span class="update-version-arrow" aria-hidden="true">→</span>
+                          <div class="update-version-cell">
+                            <span>最新版本</span>
+                            <strong id="updateLatestVersion">—</strong>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="update-notes" id="updateReleaseNotes" hidden>
+                        <span class="update-notes-label">更新说明</span>
+                        <p id="updateReleaseNotesText"></p>
+                      </div>
+                      <div class="update-progress" id="updateProgress" hidden>
+                        <div class="update-progress-head">
+                          <span id="updateProgressLabel">正在下载更新…</span>
+                          <strong id="updateProgressPercent">0%</strong>
+                        </div>
+                        <div class="update-progress-track" id="updateProgressTrack" role="progressbar" aria-label="更新包下载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                          <div class="update-progress-fill" id="updateProgressFill"></div>
+                        </div>
+                        <div class="update-progress-meta">
+                          <span id="updateProgressBytes">0 B / 0 B</span>
+                          <span id="updateProgressSpeed">—</span>
+                        </div>
+                      </div>
+                      <div class="update-error" id="updateError" hidden role="alert"></div>
+                      <div class="update-foot">
+                        <span class="update-meta" id="updateMeta">多线路镜像择优 · SHA-256 完整性校验</span>
+                        <div class="update-actions">
+                          <button class="btn-soft" id="updateCancelBtn" type="button" hidden>取消下载</button>
+                          <button class="btn-primary" id="updateActionBtn" type="button" hidden>
+                            <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M6 1.8v5.6M3.7 5.3 6 7.6l2.3-2.3M2 9.8h8" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            <span id="updateActionLabel">下载更新</span>
+                          </button>
+                        </div>
+                      </div>
+                    </section>
+                    <article class="version-card current">
+                      <div class="version-top">
+                        <span class="version-number">v1.0.0</span>
+                        <span class="version-badge">当前版本</span>
+                        <span class="version-date">2026-12-20</span>
+                      </div>
+                      <ul class="change-list">
+                        <li><span class="change-tag">新增</span><span>接入 PUBG 外部自动化引擎：自动发现并连接 TslGame.exe 游戏进程。</span></li>
+                        <li><span class="change-tag">新增</span><span>GDI 实时截屏 + Windows OCR 界面识别，支持大厅、匹配、载入与结算流程。</span></li>
+                        <li><span class="change-tag">新增</span><span>在线更新中心：GitHub 多镜像线路检查、下载、SHA-256 校验与静默覆盖安装。</span></li>
+                        <li><span class="change-tag opt">优化</span><span>控制台新增游戏画面预览、当前识别状态与目标点击提示。</span></li>
+                        <li><span class="change-tag opt">优化</span><span>截图测试改为真实采集游戏窗口；结算奖励仅记录 OCR 实际识别到的数值。</span></li>
+                        <li><span class="change-tag fix">修复</span><span>统一全项目版本为 v1.0.0，移除侧栏旧版授权信息展示。</span></li>
+                      </ul>
+                    </article>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <!-- ══════════ 自动换号 ══════════ -->
+        <section class="page page-account" id="page-account" aria-labelledby="accountTitle">
+          <div class="page-head head-accent">
+            <h1 id="accountTitle">自动换号</h1>
+            <p>账号轮换与切换策略</p>
+            <span class="head-note">配置已自动保存</span>
+          </div>
+          <div class="subpage-body">
+            <div class="subpage-grid cols-2">
+              <section class="panel subpanel" aria-labelledby="accountListTitle">
+                <div class="subpanel-head">
+                  <div class="subpanel-head-left">
+                    <h2 id="accountListTitle">账号列表</h2>
+                    <span class="subpanel-tag">ACCOUNTS</span>
+                  </div>
+                  <button class="btn-text" id="switchNowBtn" type="button">立即切换</button>
+                </div>
+                <div class="subpanel-body">
+                  <div class="account-list" id="accountList"></div>
+                  <form class="account-add" id="accountAddForm" autocomplete="off">
+                    <input id="accountAddInput" type="text" maxlength="12" placeholder="输入账号备注名" aria-label="新账号备注名">
+                    <button class="btn-soft" type="submit">
+                      <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M6 2v8M2 6h8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                      添加账号
+                    </button>
+                  </form>
+                  <div class="key-hint">
+                    <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><circle cx="6" cy="6" r="4.5" stroke="currentColor" stroke-width="1.15"/><path d="M6 5.2v3M6 3.4v.1" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
+                    <span>此处仅保存账号备注与轮换策略，不会读取或保存游戏账号密码。</span>
+                  </div>
+                </div>
+              </section>
+
+              <section class="panel subpanel" aria-labelledby="rotationTitle">
+                <div class="subpanel-head">
+                  <div class="subpanel-head-left">
+                    <h2 id="rotationTitle">轮换策略</h2>
+                    <span class="subpanel-tag">ROTATION</span>
+                  </div>
+                </div>
+                <div class="subpanel-body">
+                  <div class="account-settings">
+                    <div class="account-setting-box">
+                      <div class="account-setting-row">
+                        <div class="form-copy">
+                          <span class="form-label">启用自动换号</span>
+                          <span class="form-help">达到设定局数后自动切换到下一个账号</span>
+                        </div>
+                        <button class="switch toggle" type="button" role="switch" aria-checked="false" data-toggle="autoSwitchEnabled" aria-label="启用自动换号"></button>
+                      </div>
+                      <div class="account-setting-row">
+                        <div class="form-copy">
+                          <span class="form-label">每完成对局数</span>
+                          <span class="form-help">单账号达到该局数后进入轮换</span>
+                        </div>
+                        <div class="stepper">
+                          <button type="button" id="switchEveryMinus" aria-label="减少局数">−</button>
+                          <input id="switchEvery" type="number" min="1" max="50" value="5" aria-label="每完成对局数">
+                          <button type="button" id="switchEveryPlus" aria-label="增加局数">+</button>
+                        </div>
+                      </div>
+                      <div class="account-setting-row">
+                        <div class="form-copy">
+                          <span class="form-label">切换策略</span>
+                          <span class="form-help">决定下一位账号的选择方式</span>
+                        </div>
+                        <label class="select-wrap">
+                          <select id="switchStrategy" aria-label="切换策略">
+                            <option value="顺序轮换">顺序轮换</option>
+                            <option value="最少对局优先">最少对局优先</option>
+                            <option value="随机切换">随机切换</option>
+                          </select>
+                        </label>
+                      </div>
+                    </div>
+                    <div class="account-summary">
+                      <span class="account-summary-text" id="accountSummaryText">下次切换：完成 <strong>5</strong> 局后 · 顺序轮换</span>
+                      <button class="btn-primary" id="switchNowBtn2" type="button">立即切换</button>
+                    </div>
+                    <div>
+                      <div class="mini-preview-label" style="margin: 0 0 5px 2px; color: #999192; font-family: 'Segoe UI', sans-serif; font-size: 7.5px; font-weight: 700; letter-spacing: .8px;">ROTATION LOG</div>
+                      <div class="account-log" id="accountLog" aria-live="polite"></div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <!-- ══════════ 工具操作 ══════════ -->
+        <section class="page page-tools" id="page-tools" aria-labelledby="toolsTitle">
+          <div class="page-head head-accent">
+            <h1 id="toolsTitle">工具操作</h1>
+            <p>常用工具与快捷操作</p>
+            <span class="head-note">本地处理 · 数据留在本机</span>
+          </div>
+          <div class="subpage-body">
+            <div class="subpage-grid">
+              <section class="panel subpanel" aria-labelledby="toolboxTitle">
+                <div class="subpanel-head">
+                  <div class="subpanel-head-left">
+                    <h2 id="toolboxTitle">快捷工具</h2>
+                    <span class="subpanel-tag">TOOLBOX</span>
+                  </div>
+                  <span class="subpanel-desc">选择下方工具后立即执行</span>
+                </div>
+                <div class="subpanel-body">
+                  <div class="tool-grid">
+                    <div class="tool-card">
+                      <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M8 2.2v7.4M5.2 6.9 8 9.7l2.8-2.8M2.6 10.8v1.7c0 .7.5 1.2 1.2 1.2h8.4c.7 0 1.2-.5 1.2-1.2v-1.7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                      <div class="tool-title">导出配置</div>
+                      <div class="tool-desc">将当前主题、热键、轮换策略与任务参数打包为 JSON 备份。</div>
+                      <button class="btn-soft" id="exportConfigBtn" type="button">导出 JSON</button>
+                    </div>
+                    <div class="tool-card">
+                      <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M8 9.8V2.4M5.2 5.1 8 2.4l2.8 2.7M2.6 10.8v1.7c0 .7.5 1.2 1.2 1.2h8.4c.7 0 1.2-.5 1.2-1.2v-1.7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                      <div class="tool-title">导入配置</div>
+                      <div class="tool-desc">选择此前导出的备份文件，校验字段后恢复界面配置。</div>
+                      <button class="btn-soft" id="importConfigBtn" type="button">选择文件</button>
+                      <input id="importFileInput" type="file" accept="application/json,.json" hidden>
+                    </div>
+                    <div class="tool-card">
+                      <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><rect x="3" y="2" width="10" height="12" rx="1.4" stroke="currentColor" stroke-width="1.3"/><path d="M5.5 5.2h5M5.5 7.7h5M5.5 10.2h3.1" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg></span>
+                      <div class="tool-title">导出运行日志</div>
+                      <div class="tool-desc">把当前界面里的运行日志保存为文本文件，便于记录与排查。</div>
+                      <button class="btn-soft" id="exportLogBtn" type="button">导出日志</button>
+                    </div>
+                    <div class="tool-card">
+                      <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><circle cx="7.1" cy="7.1" r="4.1" stroke="currentColor" stroke-width="1.3"/><path d="m10.2 10.2 3.2 3.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M5.5 7.1 6.7 8.3l2-2.1" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                      <div class="tool-title">快捷键自检</div>
+                      <div class="tool-desc">检查已绑定的全局热键是否存在冲突或空缺，并生成诊断清单。</div>
+                      <button class="btn-soft" id="hotkeyCheckBtn" type="button">开始自检</button>
+                    </div>
+                    <div class="tool-card">
+                      <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M2.2 5.1h2.1l1-1.7h5.4l1 1.7h2.1v8H2.2v-8Z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/><circle cx="8" cy="9" r="2.15" stroke="currentColor" stroke-width="1.25"/></svg></span>
+                      <div class="tool-title">截图测试</div>
+                      <div class="tool-desc">模拟一次截图流程，检查提示反馈与日志记录是否正常。</div>
+                      <button class="btn-soft" id="screenshotTestBtn" type="button">运行测试</button>
+                    </div>
+                    <div class="tool-card">
+                      <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M3.1 8a4.9 4.9 0 1 0 1.5-3.6M3 2.7v2.7h2.7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                      <div class="tool-title">重置界面配置</div>
+                      <div class="tool-desc">恢复默认主题、热键、通知与任务参数，保留已添加的账号列表。</div>
+                      <button class="btn-soft danger" id="resetConfigBtn" type="button">恢复默认</button>
+                    </div>
+                  </div>
+                  <div class="tools-footer">
+                    <span class="tools-footer-text" id="toolsFooterText">导出的文件均在浏览器本地生成，不会上传到服务器。</span>
+                    <span class="tools-footer-text" id="lastToolRun">最近操作：暂无</span>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <!-- ══════════ 外观设置 ══════════ -->
+        <section class="page page-appearance" id="page-appearance" aria-labelledby="appearanceTitle">
+          <div class="page-head head-accent">
+            <h1 id="appearanceTitle">外观设置</h1>
+            <p>主题、配色与界面偏好</p>
+            <span class="head-note">修改即时生效</span>
+          </div>
+          <div class="subpage-body">
+            <div class="subpage-grid cols-2">
+              <section class="panel subpanel" aria-labelledby="themeTitle">
+                <div class="subpanel-head">
+                  <div class="subpanel-head-left">
+                    <h2 id="themeTitle">主题与质感</h2>
+                    <span class="subpanel-tag">APPEARANCE</span>
+                  </div>
+                  <button class="btn-text" id="resetAppearanceBtn" type="button">恢复默认</button>
+                </div>
+                <div class="subpanel-body">
+                  <div class="form-stack">
+                    <div>
+                      <span class="form-label" style="margin-bottom: 6px;">强调色</span>
+                      <div class="theme-swatches" id="themeSwatches" role="group" aria-label="强调色">
+                        <button class="theme-swatch active" type="button" data-theme-id="berry" style="--dot: #7f1828;" aria-pressed="true"><span class="swatch-dot"></span><span class="swatch-name">莓红</span></button>
+                        <button class="theme-swatch" type="button" data-theme-id="mist" style="--dot: #426b82;" aria-pressed="false"><span class="swatch-dot"></span><span class="swatch-name">雾蓝</span></button>
+                        <button class="theme-swatch" type="button" data-theme-id="pine" style="--dot: #356c59;" aria-pressed="false"><span class="swatch-dot"></span><span class="swatch-name">松绿</span></button>
+                        <button class="theme-swatch" type="button" data-theme-id="amber" style="--dot: #99601f;" aria-pressed="false"><span class="swatch-dot"></span><span class="swatch-name">琥珀</span></button>
+                        <button class="theme-swatch" type="button" data-theme-id="ink" style="--dot: #3d3b46;" aria-pressed="false"><span class="swatch-dot"></span><span class="swatch-name">墨黑</span></button>
+                      </div>
+                    </div>
+                    <div class="form-row align-start">
+                      <div class="form-copy">
+                        <span class="form-label">背景基调</span>
+                        <span class="form-help">调整内容区与侧栏底色</span>
+                      </div>
+                      <div class="backdrop-options" id="backdropOptions" role="group" aria-label="背景基调">
+                        <button class="backdrop-btn active" type="button" data-backdrop-id="default" aria-pressed="true"><span class="backdrop-chip" style="--chip: #fcfcfc;"></span>纯白</button>
+                        <button class="backdrop-btn" type="button" data-backdrop-id="blush" aria-pressed="false"><span class="backdrop-chip" style="--chip: #fbf4f4;"></span>淡绯</button>
+                        <button class="backdrop-btn" type="button" data-backdrop-id="cool" aria-pressed="false"><span class="backdrop-chip" style="--chip: #f3f5f6;"></span>冷灰</button>
+                      </div>
+                    </div>
+                    <div class="form-row">
+                      <div class="form-copy">
+                        <span class="form-label">圆角风格</span>
+                        <span class="form-help">决定面板、按钮与输入框的边角形态</span>
+                      </div>
+                      <div class="backdrop-options" id="radiusOptions" role="group" aria-label="圆角风格">
+                        <button class="backdrop-btn active" type="button" data-radius-id="soft" aria-pressed="true">柔和</button>
+                        <button class="backdrop-btn" type="button" data-radius-id="sharp" aria-pressed="false">利落</button>
+                      </div>
+                    </div>
+                    <div class="form-row">
+                      <div class="form-copy">
+                        <span class="form-label">界面动效</span>
+                        <span class="form-help">保留页面切换、开关与悬停反馈动画</span>
+                      </div>
+                      <button class="switch toggle" type="button" role="switch" aria-checked="true" data-toggle="motionEnabled" aria-label="界面动效"></button>
+                    </div>
+                  </div>
+                  <div class="key-hint">
+                    <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><circle cx="6" cy="6" r="4.5" stroke="currentColor" stroke-width="1.15"/><path d="M6 5.2v3M6 3.4v.1" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
+                    <span>外观选择会立即应用到整个界面，并自动保存到本机。可以在右侧预览调整后的效果。</span>
+                  </div>
+                </div>
+              </section>
+
+              <section class="panel subpanel" aria-labelledby="previewTitle">
+                <div class="subpanel-head">
+                  <div class="subpanel-head-left">
+                    <h2 id="previewTitle">实时预览</h2>
+                    <span class="subpanel-tag">LIVE PREVIEW</span>
+                  </div>
+                  <span class="subpanel-desc" id="appearanceSummary">莓红 · 纯白 · 柔和</span>
+                </div>
+                <div class="subpanel-body">
+                  <div class="preview-shell">
+                    <div class="mini-side">
+                      <span class="preview-mini-logo" aria-hidden="true">魅</span>
+                      <span class="preview-brand-name">魅魔大仙</span>
+                      <span class="preview-brand-pro">PRO</span>
+                      <span style="margin-left:auto; color: var(--muted-light); font-size: 7px; letter-spacing: .35px; font-family: 'Segoe UI', sans-serif;">PUBG AUTOMATION</span>
+                    </div>
+                    <div class="preview-nav-row">
+                      <span class="preview-nav-pill">控制台</span>
+                      <span class="preview-nav-plain">细节设置</span>
+                      <span class="preview-nav-plain">按键设置</span>
+                      <span class="preview-nav-plain">工具操作</span>
+                    </div>
+                    <div class="preview-card">
+                      <div>
+                        <div class="preview-card-title">自动化待启动</div>
+                        <div style="margin-top: 2px; color: var(--muted-light); font-size: 7.5px; line-height: 11px;">运行状态与本次挂机统计</div>
+                      </div>
+                      <span class="switch on" aria-hidden="true"></span>
+                      <span class="preview-action">启动 F10</span>
+                    </div>
+                    <div style="display:flex; gap:6px; margin-top:8px;">
+                      <div style="flex:1; height:28px; border:1px solid var(--line); border-radius:3px; background:var(--stat-bg); display:flex; align-items:center; justify-content:space-between; padding:0 7px;"><span style="color:#7e7a7a; font-size:7.5px;">运行时长</span><strong style="color:#4c4949; font-size:9px; font-family:'Segoe UI',sans-serif;">00:00:00</strong></div>
+                      <div style="flex:1; height:28px; border:1px solid var(--line); border-radius:3px; background:var(--stat-bg); display:flex; align-items:center; justify-content:space-between; padding:0 7px;"><span style="color:#7e7a7a; font-size:7.5px;">完成局数</span><strong style="color:#4c4949; font-size:9px; font-family:'Segoe UI',sans-serif;">0</strong></div>
+                    </div>
+                  </div>
+                  <div class="mini-preview" style="margin-top: 11px;">
+                    <div class="mini-preview-label">PALETTE</div>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                      <span style="width:20px; height:20px; border-radius:5px; background:var(--accent); box-shadow: inset 0 0 0 1px rgba(0,0,0,.05);"></span>
+                      <span style="width:20px; height:20px; border-radius:5px; background:var(--accent-tint); box-shadow: inset 0 0 0 1px rgba(0,0,0,.04);"></span>
+                      <span style="width:20px; height:20px; border-radius:5px; background:var(--sage); box-shadow: inset 0 0 0 1px rgba(0,0,0,.04);"></span>
+                      <span style="width:20px; height:20px; border-radius:5px; background:var(--soft); box-shadow: inset 0 0 0 1px rgba(0,0,0,.06);"></span>
+                      <span style="margin-left:auto; color:#8a8283; font-size:8.5px; line-height:13px; text-align:right;" id="appearanceSwatchNames">莓红强调色<br>纯白背景</span>
+                    </div>
+                  </div>
+                  <div class="appearance-actions">
+                    <button class="btn-primary" id="applyAppearanceBtn" type="button">保存当前外观</button>
+                    <span style="color:#8a8283; font-size:8.8px; line-height:13px;">更改会实时写入本机配置</span>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- 最小化遮罩 -->
+    <div class="screen-overlay minimized-overlay" id="minimizedOverlay" hidden>
+      <div class="minimized-card">
+        <span class="minimized-logo" aria-hidden="true">魅</span>
+        <div>
+          <strong>魅魔大仙</strong>
+          <span id="minimizedDesc">窗口已最小化</span>
+        </div>
+        <button class="btn-back" id="restoreBtn" type="button">还原窗口</button>
+      </div>
+    </div>
+
+    <!-- 关闭确认 -->
+    <div class="modal-backdrop" id="closeModal" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="closeTitle" aria-describedby="closeDesc">
+        <div class="modal-icon" aria-hidden="true">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M4 4 16 16M16 4 4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </div>
+        <h2 id="closeTitle">退出魅魔大仙？</h2>
+        <p id="closeDesc">退出后将停止后台运行并注销全局热键；本机配置已自动保存。</p>
+        <div class="modal-actions">
+          <button class="btn-cancel" id="cancelCloseBtn" type="button">取消</button>
+          <button class="btn-confirm" id="confirmCloseBtn" type="button">退出程序</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 公告 / 自检信息弹窗 -->
+    <div class="modal-backdrop" id="infoModal" hidden>
+      <div class="modal wide wide-relative" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+        <button class="modal-close-x" id="infoCloseX" type="button" aria-label="关闭弹窗">
+          <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="m2.6 2.6 6.8 6.8M9.4 2.6 2.6 9.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        </button>
+        <div class="article-head">
+          <div class="article-meta">
+            <span class="article-kind" id="infoKind">公告</span>
+            <span class="article-date" id="infoDate">2026-12-18</span>
+          </div>
+          <h2 id="infoTitle">公告标题</h2>
+        </div>
+        <div class="article-body" id="infoBody"></div>
+        <div class="article-footer">
+          <button class="btn-confirm" id="infoCloseBtn" type="button">知道了</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 通用确认弹窗 -->
+    <div class="modal-backdrop" id="confirmModal" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmDesc">
+        <div class="modal-icon" aria-hidden="true">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M4 10a6 6 0 1 0 1.8-4.3M4 4.2v3.5h3.5" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <h2 id="confirmTitle">恢复默认配置？</h2>
+        <p id="confirmDesc">恢复后，主题、热键、通知与任务参数会回到初始状态，已添加的账号列表将保留。</p>
+        <div class="modal-actions">
+          <button class="btn-cancel" id="confirmCancelBtn" type="button">取消</button>
+          <button class="btn-confirm" id="confirmOkBtn" type="button">确认恢复</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 已关闭画面 -->
+    <div class="closed-screen" id="closedScreen" hidden>
+      <span class="closed-logo" aria-hidden="true">魅</span>
+      <h1>魅魔大仙</h1>
+      <p>面板已收起</p>
+      <button class="btn-back" id="reopenBtn" type="button">重新打开</button>
+    </div>
+
+    <!-- 轻提示 -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

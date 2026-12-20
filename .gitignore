@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.packaged-test-runtime/
+.desktop-test-runtime/
+.installer-test-runtime/
+.edge-profile/
+.edge-ui-profile/
+*.log

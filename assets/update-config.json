@@ -1,0 +1,32 @@
+{
+  "repository": "lockhhhhh/meimodaxian-pubg-automation",
+  "manifest": "https://github.com/lockhhhhh/meimodaxian-pubg-automation/releases/latest/download/latest.json",
+  "checkIntervalHours": 6,
+  "mirrors": [
+    {
+      "id": "ghfast",
+      "name": "GhFast 镜像",
+      "prefix": "https://ghfast.top/"
+    },
+    {
+      "id": "ghproxy",
+      "name": "GH Proxy 镜像",
+      "prefix": "https://gh-proxy.com/"
+    },
+    {
+      "id": "moeyy",
+      "name": "Moeyy 镜像",
+      "prefix": "https://github.moeyy.xyz/"
+    },
+    {
+      "id": "ghproxy-net",
+      "name": "GhProxy.net 镜像",
+      "prefix": "https://ghproxy.net/"
+    },
+    {
+      "id": "direct",
+      "name": "GitHub 直连",
+      "prefix": ""
+    }
+  ]
+}
