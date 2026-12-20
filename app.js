@@ -18,7 +18,7 @@
   const STORAGE_KEY = 'meimodaxian-ui-v1';
   const MAX_ACCOUNTS = 8;
   const APP_NAME = '魅魔大仙';
-  const APP_VERSION = 'v1.0.1';
+  const APP_VERSION = 'v1.0.2';
   // Electron 预加载脚本会注入 window.meimoDesktop；普通浏览器中为 null。
   const desktop = window.meimoDesktop && window.meimoDesktop.isDesktop === true ? window.meimoDesktop : null;
   if (desktop) document.documentElement.classList.add('is-desktop');
@@ -97,12 +97,12 @@
       id: 'notice-4',
       kind: '更新',
       kindKey: 'update',
-      title: 'v1.0.1 版本更新一览',
-      summary: '修复大厅误点顶部导航导致卡住的问题，改为识别并点击左下方开始按钮。',
+      title: 'v1.0.2 版本更新一览',
+      summary: '对局内接入真实键鼠动作宏：移动、转向、切枪、机瞄点射、换弹、跳伞与空中前移。',
       date: '2026-12-20',
       content: [
-        '<p>v1.0.1 已发布，重点修复真实 PUBG 大厅中“识别到大屏但一直卡着”的问题。</p>',
-        '<ul><li><strong>修复：</strong>大厅动作只在屏幕下半区寻找按钮，不再选中顶部导航栏的「开始游戏」。</li><li><strong>修复：</strong>多个候选按钮同时出现时优先屏幕位置最低的按钮；兼容左下角「F 开始」「按 F 开始」「开始」等 OCR 文本。</li><li><strong>优化：</strong>未识别到下方开始按钮时在运行日志中给出明确提示并跳过点击，避免误点。</li></ul>',
+        '<p>v1.0.2 修复“只点开始按钮、进入对局后角色不行动”的问题，把外部自动化从界面 RPA 扩展为真实键鼠宏。</p>',
+        '<ul><li><strong>新增：</strong>对局内循环执行冲刺、斜向移动、鼠标转向、跳跃、拾取巡检、切枪、右键机瞄点射与换弹，全部通过系统级键鼠输入完成。</li><li><strong>新增：</strong>航班阶段自动按 F 跳伞，空中持续按 W 并交替修正视角；检测到系统菜单或物品刷新器菜单时自动按 Esc 返回对局。</li><li><strong>实测：</strong>已在真实 PUBG 训练场 2560×1440 下验证移动、转向、跳跃、持枪、机瞄射击（弹药 40→34）与换弹（34→40）；战斗中的动态寻路、精准索敌与稳定吃鸡仍不是成品级能力。</li></ul>',
         '<p>你可以在「更新日志」页面查看完整版本记录。</p>'
       ]
     }

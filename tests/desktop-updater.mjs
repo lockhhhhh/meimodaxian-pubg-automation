@@ -19,7 +19,7 @@ const PREVIEWS = path.join(ROOT, 'previews');
 const ELECTRON = path.join(ROOT, 'node_modules', 'electron', 'dist', 'electron.exe');
 const RUNTIME = path.join(ROOT, '.desktop-updater-runtime');
 const DATA_DIR = path.join(RUNTIME, 'user-data');
-const NEXT_VERSION = '1.0.2';
+const NEXT_VERSION = '1.0.3';
 const INSTALLER_NAME = `MeimoDaxian-Setup-${NEXT_VERSION}.exe`;
 const RELEASE_URL = `https://github.com/lockhhhhh/meimodaxian-pubg-automation/releases/download/v${NEXT_VERSION}/${INSTALLER_NAME}`;
 
@@ -307,7 +307,7 @@ try {
       const current = await updateState(cdp);
       return current && current.status === 'available' ? current : null;
     }, { timeout: 15000, interval: 100, label: '自动检查进入 available' });
-    assert(state.currentVersion === '1.0.1' && state.latestVersion === NEXT_VERSION, `版本字段不符：${JSON.stringify({ current: state.currentVersion, latest: state.latestVersion })}`);
+    assert(state.currentVersion === '1.0.2' && state.latestVersion === NEXT_VERSION, `版本字段不符：${JSON.stringify({ current: state.currentVersion, latest: state.latestVersion })}`);
     assert(state.release && state.release.sha256 === payloadSha, '发布信息中缺少匹配的 SHA-256');
     assert(state.release.mirror && state.release.mirror.id === 'mirror-a', `首选镜像应为 mirror-a，实际 ${state.release?.mirror?.id}`);
     assert(state.mirrorCount === 3, `应显示 3 条测试线路，实际 ${state.mirrorCount}`);

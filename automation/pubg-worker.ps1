@@ -247,6 +247,30 @@ public static class PubgNative
         }
     }
 
+    private static void SendMouseButton(string button, bool down)
+    {
+        string name = (button ?? "left").ToLowerInvariant();
+        uint flag = 0x0002u;
+        if (name == "right") flag = 0x0008u;
+        else if (name == "middle") flag = 0x0020u;
+        if (!down) flag <<= 1;
+        mouse_event(flag, 0, 0, 0, UIntPtr.Zero);
+    }
+
+    public static void MouseDown(int pid, string button)
+    {
+        IntPtr hWnd = FindMainWindow(pid);
+        FocusOrThrow(pid, hWnd);
+        SendMouseButton(button, true);
+    }
+
+    public static void MouseUp(int pid, string button)
+    {
+        IntPtr hWnd = FindMainWindow(pid);
+        FocusOrThrow(pid, hWnd);
+        SendMouseButton(button, false);
+    }
+
     public static void MoveMouse(int pid, double normalizedX, double normalizedY)
     {
         IntPtr hWnd = FindMainWindow(pid);
@@ -262,12 +286,48 @@ public static class PubgNative
     {
         IntPtr hWnd = FindMainWindow(pid);
         FocusOrThrow(pid, hWnd);
+        SendKey(virtualKey, true);
+        Thread.Sleep(Math.Max(25, holdMs));
+        SendKey(virtualKey, false);
+    }
+
+    private static void SendKey(byte virtualKey, bool down)
+    {
         byte scan = (byte)MapVirtualKey((uint)virtualKey, 0);
         bool extended = (virtualKey >= 0x21 && virtualKey <= 0x28) || virtualKey == 0x2D || virtualKey == 0x24 || virtualKey == 0x23;
         uint flags = extended ? 1u : 0u;
-        keybd_event(virtualKey, scan, flags, UIntPtr.Zero);
-        Thread.Sleep(Math.Max(25, holdMs));
-        keybd_event(virtualKey, scan, flags | 2u, UIntPtr.Zero);
+        keybd_event(virtualKey, scan, flags | (down ? 0u : 2u), UIntPtr.Zero);
+    }
+
+    public static void KeyDown(int pid, byte virtualKey)
+    {
+        IntPtr hWnd = FindMainWindow(pid);
+        FocusOrThrow(pid, hWnd);
+        SendKey(virtualKey, true);
+    }
+
+    public static void KeyUp(int pid, byte virtualKey)
+    {
+        IntPtr hWnd = FindMainWindow(pid);
+        FocusOrThrow(pid, hWnd);
+        SendKey(virtualKey, false);
+    }
+
+    public static void MoveMouseRelative(int pid, int dx, int dy, int steps, int stepMs)
+    {
+        IntPtr hWnd = FindMainWindow(pid);
+        FocusOrThrow(pid, hWnd);
+        int count = Math.Max(1, Math.Min(240, steps));
+        int pause = Math.Max(0, Math.Min(250, stepMs));
+        for (int i = 0; i < count; i++)
+        {
+            int nextX = (int)Math.Round(dx * (i + 1) / (double)count);
+            int nextY = (int)Math.Round(dy * (i + 1) / (double)count);
+            int prevX = (int)Math.Round(dx * i / (double)count);
+            int prevY = (int)Math.Round(dy * i / (double)count);
+            mouse_event(0x0001u, unchecked((uint)(nextX - prevX)), unchecked((uint)(nextY - prevY)), 0, UIntPtr.Zero);
+            if (i + 1 < count && pause > 0) Thread.Sleep(pause);
+        }
     }
 }
 '@
@@ -440,6 +500,10 @@ function Convert-KeyToVk {
         '^DOWN$' { return [byte]0x28 }
         '^LEFT$' { return [byte]0x25 }
         '^RIGHT$' { return [byte]0x27 }
+        '^(,|COMMA|<)$' { return [byte]0xBC }
+        '^(\.|PERIOD|>)$' { return [byte]0xBE }
+        '^(/|SLASH|\?)$' { return [byte]0xBF }
+        '^(;|SEMICOLON|:)$' { return [byte]0xBA }
         '^[A-Z0-9]$' { return [byte][int][char]$name[0] }
         default { throw "UNKNOWN_KEY:$name" }
     }
@@ -449,26 +513,60 @@ function Invoke-InputActions {
     param([int]$PidValue, $Actions)
     $list = @($Actions)
     $executed = 0
-    foreach ($action in $list) {
-        $type = [string]$action.type
-        switch ($type) {
-            'click' {
-                [PubgNative]::Click($PidValue, [double]$action.nx, [double]$action.ny, [string]$action.button, [int]$action.count, [int]$action.holdMs)
+    $heldKeys = New-Object System.Collections.ArrayList
+    $heldMouse = New-Object System.Collections.ArrayList
+    try {
+        foreach ($action in $list) {
+            $type = [string]$action.type
+            switch ($type) {
+                'click' {
+                    [PubgNative]::Click($PidValue, [double]$action.nx, [double]$action.ny, [string]$action.button, [int]$action.count, [int]$action.holdMs)
+                }
+                'move' {
+                    [PubgNative]::MoveMouse($PidValue, [double]$action.nx, [double]$action.ny)
+                }
+                'moveRelative' {
+                    [PubgNative]::MoveMouseRelative($PidValue, [int]$action.dx, [int]$action.dy, [int]$action.steps, [int]$action.stepMs)
+                }
+                'key' {
+                    $vk = Convert-KeyToVk ([string]$action.key)
+                    [PubgNative]::PressKey($PidValue, [byte]$vk, [int]$action.holdMs)
+                }
+                'keyDown' {
+                    $vk = Convert-KeyToVk ([string]$action.key)
+                    [PubgNative]::KeyDown($PidValue, [byte]$vk)
+                    [void]$heldKeys.Add([byte]$vk)
+                }
+                'keyUp' {
+                    $vk = Convert-KeyToVk ([string]$action.key)
+                    [PubgNative]::KeyUp($PidValue, [byte]$vk)
+                    [void]$heldKeys.Remove([byte]$vk)
+                }
+                'mouseDown' {
+                    $button = [string]$action.button
+                    [PubgNative]::MouseDown($PidValue, $button)
+                    [void]$heldMouse.Add($button.ToLowerInvariant())
+                }
+                'mouseUp' {
+                    $button = [string]$action.button
+                    [PubgNative]::MouseUp($PidValue, $button)
+                    [void]$heldMouse.Remove($button.ToLowerInvariant())
+                }
+                'wait' {
+                    $ms = [int]$action.ms
+                    if ($ms -gt 0) { Start-Sleep -Milliseconds $ms }
+                }
+                default { throw "UNKNOWN_ACTION:$type" }
             }
-            'move' {
-                [PubgNative]::MoveMouse($PidValue, [double]$action.nx, [double]$action.ny)
-            }
-            'key' {
-                $vk = Convert-KeyToVk ([string]$action.key)
-                [PubgNative]::PressKey($PidValue, [byte]$vk, [int]$action.holdMs)
-            }
-            'wait' {
-                $ms = [int]$action.ms
-                if ($ms -gt 0) { Start-Sleep -Milliseconds $ms }
-            }
-            default { throw "UNKNOWN_ACTION:$type" }
+            $executed++
         }
-        $executed++
+    } finally {
+        for ($i = $heldKeys.Count - 1; $i -ge 0; $i--) {
+            try { [PubgNative]::KeyUp($PidValue, [byte]$heldKeys[$i]) } catch { }
+        }
+        for ($i = $heldMouse.Count - 1; $i -ge 0; $i--) {
+            try { [PubgNative]::MouseUp($PidValue, [string]$heldMouse[$i]) } catch { }
+        }
     }
     return $executed
 }

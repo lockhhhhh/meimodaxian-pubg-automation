@@ -29,6 +29,7 @@ async function main() {
   const engine = new PubgEngine({
     dataDir,
     settings: {
+      targetWindowTitle: 'Synthetic PUBG Fixture',
       loopDelayMs: 350,
       discoveryDelayMs: 450,
       attachDelayMs: 220,

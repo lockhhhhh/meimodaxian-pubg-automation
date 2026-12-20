@@ -6,3 +6,7 @@ dist/
 .edge-profile/
 .edge-ui-profile/
 *.log
+
+diagnostics/
+.packaged-smoke-runtime/
+.desktop-updater-runtime/

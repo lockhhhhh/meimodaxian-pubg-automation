@@ -79,6 +79,28 @@ function makeShot(phase) {
       }
     };
   }
+  if (phase === 'menu') {
+    return {
+      width: 1280, height: 720, brightness: 78, foreground: true, path: path.join(os.tmpdir(), 'fake-menu.png'),
+      ocr: {
+        available: true, text: '系统菜单 返回 设置 按键指南 离开游戏 退出至桌面',
+        lines: [{ text: '系统菜单', words: [{ text: '系统菜单', x: 120, y: 130, w: 220, h: 48 }] }]
+      }
+    };
+  }
+  if (phase === 'spawner') {
+    return {
+      width: 1280, height: 720, brightness: 74, foreground: true, path: path.join(os.tmpdir(), 'fake-spawner.png'),
+      ocr: {
+        available: true, text: '物品刷新器 武器 配件 物品 灵敏度 保存装备套装 读取装备套装 装备3级防具 关闭',
+        lines: [
+          { text: '物品刷新器', words: [{ text: '物品刷新器', x: 60, y: 70, w: 240, h: 46 }] },
+          { text: '保存装备套装', words: [{ text: '保存装备套装', x: 2200, y: 1000, w: 260, h: 48 }] },
+          { text: '读取装备套装', words: [{ text: '读取装备套装', x: 2200, y: 1100, w: 260, h: 48 }] }
+        ]
+      }
+    };
+  }
   return {
     width: 1280, height: 720, brightness: 2, foreground: false, path: path.join(os.tmpdir(), 'fake-black.png'),
     ocr: { available: true, text: '', lines: [] }
@@ -93,6 +115,11 @@ function makeShot(phase) {
     assert.equal(sm.detectState(rawFrame(1280, 720, ['离开飞机'])), 'plane');
     assert.equal(sm.detectState(rawFrame(1280, 720, ['剩余 30 存活 29'])), 'ingame');
     assert.equal(sm.detectState(rawFrame(1280, 720, ['对局结算 返回大厅'])), 'result');
+    assert.equal(sm.detectState(rawFrame(1280, 720, ['系统菜单 返回 设置 离开游戏'])), 'menu');
+    assert.equal(sm.detectState(rawFrame(1280, 720, ['正在连接 载入中'])), 'loading');
+    assert.equal(sm.detectState(rawFrame(1280, 720, ['28:35 时间 19 已加入 物品刷新器 治疗物品滚轮菜单'])), 'ingame');
+    assert.equal(sm.detectState(rawFrame(1280, 720, ['物品刷新器 灵敏度 保存装备套装 读取装备套装 装备3级防具'])), 'spawner');
+    assert.equal(sm.describeState('spawner'), '物品刷新器菜单');
     assert.equal(sm.detectState(rawFrame(1280, 720, ['完全无关的文字'])), 'unknown');
     assert.equal(sm.describeState('result'), '结算画面');
   });
@@ -176,13 +203,14 @@ function makeShot(phase) {
     assert.deepEqual(partial, {});
   });
 
-  await test('引擎 _tick：跳伞 → 移动/跳跃 → 结算计数 → 返回大厅（mock worker）', async () => {
+  await test('引擎 _tick：跳伞 → 持续真实键鼠宏/拾取/开火 → 结算计数（mock worker）', async () => {
     const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mdsm-engine-'));
     const engine = new PubgEngine({
       dataDir,
       settings: { actionCooldownMs: 0, loopDelayMs: 1, maxSnapshots: 2 }
     });
     let phase = 'plane';
+    let prompt = false;
     const calls = [];
     const inputs = [];
     engine._call = async (cmd, payload) => {
@@ -193,10 +221,22 @@ function makeShot(phase) {
           clientWidth: 1280, clientHeight: 720
         };
       }
-      if (cmd === 'snapshot') return makeShot(phase);
+      if (cmd === 'snapshot') {
+        const shot = makeShot(phase);
+        if (prompt && phase === 'ingame') {
+          shot.ocr.lines.push({
+            text: 'F 拾取 7.62毫米子弹',
+            words: [{ text: 'F 拾取 7.62毫米子弹', x: 470, y: 432, w: 190, h: 32 }]
+          });
+          shot.ocr.text += ' F 拾取 7.62毫米子弹';
+        }
+        return shot;
+      }
       if (cmd === 'input') { inputs.push(payload); return { executed: payload.actions.length }; }
       throw new Error(`unexpected cmd ${cmd}`);
     };
+    const logs = [];
+    engine.on('log', (entry) => logs.push(entry));
     engine.running = true;
     engine._runToken = 5;
     engine.attachedPid = 4321;
@@ -210,25 +250,84 @@ function makeShot(phase) {
     assert.equal(engine.stats.lastAction.type, 'key');
     assert.match(engine.stats.lastAction.label, /离开飞机/);
     assert.equal(engine._matchSeen, true);
+    assert.equal(engine._fileLogging, true);
+    assert.ok(fs.existsSync(path.join(dataDir, 'automation.log')), '自动化日志应落地到数据目录');
 
+    // 第二帧仍在航班：不重复按 F，改为空中持续 W 前移 + 相对鼠标修正视角。
     await engine._tick(token);
     const fCount = inputs.flatMap((call) => call.actions).filter((action) => action.type === 'key' && action.key === 'F').length;
-    assert.equal(fCount, 1, '4 秒内不重复按 F');
-    const wOnly = inputs[1];
-    assert.equal(wOnly.actions.length, 1);
-    assert.equal(wOnly.actions[0].key, 'W');
-    assert.ok(wOnly.actions[0].holdMs >= 1200);
+    assert.equal(fCount, 1, '现代跳伞只需一次 F，后续由自动开伞接管');
+    const air = inputs[1].actions;
+    assert.equal(air[0].type, 'keyDown');
+    assert.equal(air[0].key, 'W');
+    assert.ok(air.some((action) => action.type === 'moveRelative'), '空中应持续修正视角');
+    assert.equal(air.at(-1).type, 'keyUp');
+    assert.equal(air.at(-1).key, 'W');
+    assert.equal(engine._airActionCount, 1);
 
-    // 进入对局，模拟距离上次移动已超过 9 秒，应触发 W + Space 防挂机动作
+    // 进入真实对局 HUD：立即执行第一个动作宏（Shift+W 冲刺 + 鼠标转向）。
     phase = 'ingame';
-    engine._lastDropCommandAt = Date.now() - 15000;
-    engine._lastMoveCommandAt = 0;
     await engine._tick(token);
-    const patrol = inputs[2].actions;
-    assert.deepEqual(patrol.map((action) => action.type), ['key', 'wait', 'key']);
-    assert.equal(patrol[0].key, 'W');
-    assert.equal(patrol[2].key, 'Space');
-    assert.equal(engine.stats.keyActions, 4, '应累计 F、W、W、Space 四次按键');
+    assert.equal(engine._groundMode, true);
+    const sprint = inputs[2].actions;
+    assert.equal(sprint[0].type, 'key');
+    assert.equal(sprint[0].key, '1');
+    assert.ok(sprint.some((action) => action.type === 'keyDown' && action.key === 'SHIFT'));
+    assert.ok(sprint.some((action) => action.type === 'moveRelative' && action.dx > 0), '冲刺时应移动鼠标转向');
+    assert.ok(sprint.some((action) => action.type === 'wait' && action.ms >= 1000), '冲刺键应保持足够时长');
+    assert.equal(engine._groundActionCount, 1);
+    assert.equal(engine.stats.keyActions, 5, 'F + 空中 W + 切主武器 1 + 冲刺 SHIFT/W 共 5 次按下');
+
+    // 第二个宏：旋转观察并连续按 F 尝试拾取。
+    engine._lastGroundActionAt = Date.now() - 700;
+    await engine._tick(token);
+    const sweep = inputs[3].actions;
+    assert.ok(sweep.some((action) => action.type === 'moveRelative' && action.dx > 0));
+    assert.equal(sweep.filter((action) => action.type === 'key' && action.key === 'F').length, 3);
+    assert.equal(engine._groundActionCount, 2);
+
+    // 发现交互文字提示时优先按 F；不会等地面宏冷却。
+    prompt = true;
+    engine._lastInteractionAt = 0;
+    engine._lastGroundActionAt = Date.now();
+    await engine._tick(token);
+    const pickup = inputs[4].actions;
+    assert.equal(pickup.length, 1);
+    assert.equal(pickup[0].key, 'F');
+    assert.match(engine.stats.lastAction.label, /拾取 7\.62毫米子弹/);
+    assert.equal(engine._interactionCount, 1);
+    prompt = false;
+
+    // ADS 点射宏：右键机瞄、左键连点、右键松开、R 换弹。
+    engine._groundActionIndex = 3;
+    engine._lastGroundActionAt = Date.now() - 700;
+    await engine._tick(token);
+    const burst = inputs[5].actions;
+    assert.ok(burst.some((action) => action.type === 'key' && action.key === '1'), '开火前先切到主武器');
+    assert.ok(burst.some((action) => action.type === 'mouseDown' && action.button === 'right'));
+    assert.ok(burst.some((action) => action.type === 'click' && action.button === 'left' && action.count === 3));
+    assert.ok(burst.some((action) => action.type === 'mouseUp' && action.button === 'right'));
+    assert.ok(burst.some((action) => action.type === 'key' && action.key === 'R'));
+
+    // 系统菜单覆盖（真实用户日志里的“系统菜单”遮挡）：必须先按 Esc，绝不把 W/F/Space 发到菜单上。
+    phase = 'menu';
+    engine._lastMenuCloseAt = 0;
+    await engine._tick(token);
+    const esc = inputs[6].actions;
+    assert.equal(esc.length, 1);
+    assert.equal(esc[0].key, 'ESC');
+    assert.equal(engine._menuCloseCount, 1);
+    phase = 'ingame';
+
+    // 训练场刷新器也是覆盖菜单：按 Esc 关掉，避免乱点灵敏度/移动。
+    phase = 'spawner';
+    engine._lastMenuCloseAt = 0;
+    await engine._tick(token);
+    const escSpawner = inputs[7].actions;
+    assert.equal(escSpawner.length, 1);
+    assert.equal(escSpawner[0].key, 'ESC');
+    assert.equal(engine._menuCloseCount, 2);
+    phase = 'ingame';
 
     // 结算第一帧：等待稳定，不点击也不计数
     phase = 'result';

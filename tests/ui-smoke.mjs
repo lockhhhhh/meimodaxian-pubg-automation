@@ -347,8 +347,8 @@ async function main() {
       equal(await evaluate(cdp, "document.querySelectorAll('#noticeList .notice-card').length"), 1, 'update filter');
       await click(cdp, '#noticeList .notice-card');
       equal(await evaluate(cdp, "document.querySelector('#infoModal').hidden"), false, 'detail modal open');
-      equal(await textOf(cdp, '#infoTitle'), 'v1.0.1 版本更新一览', 'modal title');
-      assert((await textOf(cdp, '#infoBody')).includes('顶部导航'), 'modal content');
+      equal(await textOf(cdp, '#infoTitle'), 'v1.0.2 版本更新一览', 'modal title');
+      assert((await textOf(cdp, '#infoBody')).includes('键鼠宏'), 'modal content');
       await sleep(260);
       await screenshot(cdp, 'notice-detail.png');
       await keydown(cdp, { key: 'Escape', code: 'Escape' });
@@ -360,7 +360,7 @@ async function main() {
       await click(cdp, '.nav-item[data-page="log"]');
       await sleep(100);
       equal(await textOf(cdp, '#updateStatusTitle'), '在线更新', 'update center idle title');
-      equal(await textOf(cdp, '#updateCurrentVersion'), 'v1.0.1', 'update center current version');
+      equal(await textOf(cdp, '#updateCurrentVersion'), 'v1.0.2', 'update center current version');
       equal(await textOf(cdp, '#updateMeta'), '多线路镜像择优 · SHA-256 完整性校验', 'update center idle meta');
       await click(cdp, '#checkUpdateBtn');
       await sleep(80);

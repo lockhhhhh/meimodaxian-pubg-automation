@@ -17,8 +17,11 @@ const fs = require('node:fs');
 const os = require('node:os');
 
 const stateMachine = require('./pubg-state-machine.cjs');
+const policy = require('./pubg-policy.cjs');
 
 const DEFAULT_SETTINGS = {
+  // 测试夹具可限定窗口标题；正式运行时为空字符串，连接第一个可见的 PUBG 窗口。
+  targetWindowTitle: '',
   loopDelayMs: 850,
   discoveryDelayMs: 2200,
   actionCooldownMs: 1300,
@@ -132,13 +135,56 @@ class PubgEngine extends EventEmitter {
     this._moveCommandCount = 0;
     this._logTimes = new Map();
     this._stopping = false;
+    this._logFilePath = options.logFilePath || path.join(this.dataDir, 'automation.log');
+    this._fileLogging = options.fileLogging !== false;
+    this._matchStartedAt = 0;
+    this._dropStartedAt = 0;
+    this._lastPlaneSeenAt = 0;
+    this._groundMode = false;
+    this._groundStartedAt = 0;
+    this._lastGroundActionAt = 0;
+    this._groundActionIndex = 0;
+    this._groundActionCount = 0;
+    this._lastAirActionAt = 0;
+    this._airActionCount = 0;
+    this._lastInteractionAt = 0;
+    this._interactionCount = 0;
+    this._lastMenuCloseAt = 0;
+    this._menuCloseCount = 0;
   }
 
   // ------------------------------------------------------------------ events / logs
 
   _emitLog(message, level = 'info') {
     const entry = { time: manualClock(), level, message: String(message) };
+    if (this._fileLogging) {
+      try {
+        fs.mkdirSync(path.dirname(this._logFilePath), { recursive: true });
+        fs.appendFileSync(this._logFilePath, `[${new Date().toISOString()}] [${entry.level}] ${entry.message}\n`, 'utf8');
+      } catch { /* 日志文件写入失败不影响自动化 */ }
+    }
     this.emit('log', entry);
+  }
+
+  _resetRoundState() {
+    this._dropCommandCount = 0;
+    this._lastDropCommandAt = 0;
+    this._lastMoveCommandAt = 0;
+    this._moveCommandCount = 0;
+    this._matchStartedAt = 0;
+    this._dropStartedAt = 0;
+    this._lastPlaneSeenAt = 0;
+    this._groundMode = false;
+    this._groundStartedAt = 0;
+    this._lastGroundActionAt = 0;
+    this._groundActionIndex = 0;
+    this._groundActionCount = 0;
+    this._lastAirActionAt = 0;
+    this._airActionCount = 0;
+    this._lastInteractionAt = 0;
+    this._interactionCount = 0;
+    this._lastMenuCloseAt = 0;
+    this._menuCloseCount = 0;
   }
 
   _logThrottled(key, intervalMs, message, level = 'info') {
@@ -332,10 +378,7 @@ class PubgEngine extends EventEmitter {
     this._candidateState = 'unknown';
     this._candidateCount = 0;
     this._lastActionAt = 0;
-    this._lastDropCommandAt = 0;
-    this._lastMoveCommandAt = 0;
-    this._moveCommandCount = 0;
-    this._dropCommandCount = 0;
+    this._resetRoundState();
     this._matchActive = false;
     this._debugCountExpanded = false;
     this._logTimes.clear();
@@ -494,6 +537,9 @@ class PubgEngine extends EventEmitter {
       const pid = Number(found.pid);
       const info = await this._call('inspect', { pid, activate: false }, 8000);
       if (!this.running || token !== this._runToken) return;
+      if (this.settings.targetWindowTitle && !String(info.windowTitle || '').includes(this.settings.targetWindowTitle)) {
+        continue;
+      }
       if (info.connected) {
         this.attachedPid = pid;
         this._pendingPid = null;
@@ -612,20 +658,16 @@ class PubgEngine extends EventEmitter {
     }
   }
 
-  async _sendKeySequence(pid, state, actions, label) {
+  async _sendKeySequence(pid, state, actions, label, meta = {}) {
     const at = Date.now();
-    const estimatedMs = actions.reduce((total, action) => {
-      if (action.type === 'key') return total + Math.max(25, Number(action.holdMs) || 0) + 120;
-      if (action.type === 'wait') return total + Math.max(0, Number(action.ms) || 0);
-      return total + 120;
-    }, 0);
-    await this._call('input', { pid, actions }, Math.max(12000, estimatedMs + 6000));
-    const keyCount = actions.filter((action) => action.type === 'key').length;
+    const estimatedMs = policy.estimateDuration(actions);
+    await this._call('input', { pid, actions }, Math.max(12000, estimatedMs + 8000));
+    const keyCount = actions.filter((action) => ['key', 'keyDown', 'click'].includes(action.type)).length;
     this.stats.keyActions += keyCount;
     const time = manualClock();
-    this.stats.lastAction = { state, type: 'key', label, at, time };
+    this.stats.lastAction = { state, type: 'key', label, at, time, ...meta };
     this._emitStats();
-    return { type: 'key', state, label, at, time };
+    return this.stats.lastAction;
   }
 
   async _tick(token) {
@@ -677,27 +719,46 @@ class PubgEngine extends EventEmitter {
     const stableState = this._updateStableState(detected);
     const linesText = frame.lines.map((line) => line.text).filter(Boolean);
 
-    if (['queue', 'plane', 'ingame'].includes(detected)) {
+    // ---- 对局生命周期：一次真实对局从 queue/plane/loading/ingame 开始，到 result/lobby 结束。
+    if (['queue', 'plane', 'loading', 'ingame'].includes(detected)) {
       if (!this._matchSeen) {
-        this._dropCommandCount = 0;
-        this._lastDropCommandAt = 0;
-        this._lastMoveCommandAt = 0;
-        this._moveCommandCount = 0;
+        this._resetRoundState();
+        this._matchStartedAt = now;
+        this._emitLog(`[对局] 检测到「${stateMachine.describeState(detected)}」，本局自动化状态已初始化。`);
       }
       this._matchSeen = true;
       this._resultCounted = false;
       this._matchActive = true;
-    } else if (stableState === 'lobby') {
-      this._matchActive = false;
-      this._dropCommandCount = 0;
-      this._lastDropCommandAt = 0;
-      this._lastMoveCommandAt = 0;
-      this._moveCommandCount = 0;
-    } else if (detected === 'result' && stableState === 'result') {
-      this._matchActive = false;
     }
+
     if (detected === 'result' && stableState === 'result') {
       this._applyRewards(frame);
+      this._matchActive = false;
+    }
+
+    if (detected === 'lobby') {
+      if (this._matchActive || this._matchSeen || this._groundMode) {
+        this._emitLog('[对局] 已回到大厅，本局动作与计时状态已重置。');
+      }
+      this._resetRoundState();
+      this._matchSeen = false;
+      this._resultCounted = false;
+      this._matchActive = false;
+    }
+
+    if (detected === 'plane' && this._matchActive) {
+      if (!this._dropStartedAt) {
+        this._dropStartedAt = now;
+        this._emitLog('[跳伞] 已识别到航班阶段，准备自动离开飞机并空中前移。');
+      }
+      this._lastPlaneSeenAt = now;
+    }
+
+    if (detected === 'ingame' && this._matchActive && !this._groundMode) {
+      this._groundMode = true;
+      this._groundStartedAt = now;
+      this._lastGroundActionAt = 0;
+      this._emitLog('[对局] 已识别到真实对局/训练场 HUD，开始持续执行移动、转向、拾取与射击输入。');
     }
 
     let target = stateMachine.chooseTarget(frame, detected, { preferLower: true });
@@ -731,49 +792,28 @@ class PubgEngine extends EventEmitter {
 
     let actionTaken = null;
 
-    // 对局内不依赖可点击文字：用真实键盘事件跳伞并周期性移动，避免长时间零输入。
-    if (!target && this._matchActive) {
-      if (detected === 'plane' && this._dropCommandCount < 2 && now - this._lastDropCommandAt >= 4000) {
-        this._dropCommandCount += 1;
-        this._lastDropCommandAt = now;
-        try {
-          actionTaken = await this._sendKeySequence(
-            pid,
-            'plane',
-            [{ type: 'key', key: 'F', holdMs: 90 }],
-            `按键 F · 离开飞机（第 ${this._dropCommandCount} 次）`
-          );
-          this._emitLog(`[载入/航班] 已发送 F 键，执行跳伞/离开飞机（第 ${this._dropCommandCount} 次）。`);
-        } catch (error) {
-          this._emitLog(`发送跳伞按键失败：${error.message}`, 'warn');
-        }
-      } else if (
-        this._dropCommandCount > 0
-        && ['plane', 'ingame', 'unknown'].includes(detected)
-        && now - this._lastMoveCommandAt >= 9000
-      ) {
-        this._lastMoveCommandAt = now;
-        this._moveCommandCount += 1;
-        const afterDropMs = now - this._lastDropCommandAt;
-        const canJump = detected === 'ingame' || (detected === 'unknown' && afterDropMs > 12000);
-        const actions = [{ type: 'key', key: 'W', holdMs: 1700 }];
-        let label = '按住 W · 地面移动 / 防挂机巡检';
-        if (canJump) {
-          actions.push({ type: 'wait', ms: 160 }, { type: 'key', key: 'Space', holdMs: 80 });
-          label = 'W 移动 + Space 跳跃 · 防挂机巡检';
-        }
-        try {
-          actionTaken = await this._sendKeySequence(pid, detected, actions, label);
-          if (this._moveCommandCount === 1 || this._moveCommandCount % 4 === 0) {
-            this._emitLog(`[对局中] 已发送移动巡检（第 ${this._moveCommandCount} 次）：${canJump ? 'W 前进 + Space 跳跃' : 'W 前进'}。`);
-          }
-        } catch (error) {
-          this._emitLog(`发送移动按键失败：${error.message}`, 'warn');
-        }
+    // 1) 系统菜单会覆盖对局输入。先按 Esc 关闭，避免在菜单上误按 W/F/Space。
+    if (['menu', 'spawner'].includes(detected) && now - this._lastMenuCloseAt >= 1400) {
+      this._lastMenuCloseAt = now;
+      const overlayName = detected === 'spawner' ? '物品刷新器菜单' : '系统菜单';
+      try {
+        actionTaken = await this._sendKeySequence(
+          pid,
+          detected,
+          [{ type: 'key', key: 'ESC', holdMs: 85 }],
+          `按键 Esc · 关闭${overlayName}并返回对局`,
+          { phase: 'menu-close' }
+        );
+        this._menuCloseCount += 1;
+        this._lastActionAt = Date.now();
+        this._emitLog(`[覆盖菜单] 检测到${overlayName}，已发送 Esc 返回对局（第 ${this._menuCloseCount} 次）。`);
+      } catch (error) {
+        this._emitLog(`关闭${overlayName}失败：${error.message}`, 'warn');
       }
     }
 
-    if (target && now - this._lastActionAt >= this.settings.actionCooldownMs) {
+    // 2) 大厅 / 匹配 / 结算按钮：仍使用真实 OCR 文字定位后点击。
+    if (!actionTaken && target && now - this._lastActionAt >= this.settings.actionCooldownMs) {
       // 二次确认目标在合理范围内，避免 OCR 异常坐标造成盲点。
       if (target.nx >= 0.01 && target.nx <= 0.99 && target.ny >= 0.01 && target.ny <= 0.99) {
         try {
@@ -804,15 +844,105 @@ class PubgEngine extends EventEmitter {
       }
     }
 
+    // 3) 航班阶段：只按一次 F 跳伞（现代版本会自动开伞），随后持续 W 前移并小幅修正视角。
+    const airGrace = this._matchActive
+      && !this._groundMode
+      && this._dropStartedAt > 0
+      && now - this._lastPlaneSeenAt < 24000
+      && detected === 'unknown';
+    const inAirNow = detected === 'plane' || airGrace;
+
+    if (!actionTaken && detected === 'plane' && this._matchActive
+      && this._dropCommandCount < 1 && now - this._lastDropCommandAt >= 3000) {
+      this._dropCommandCount += 1;
+      this._lastDropCommandAt = now;
+      try {
+        actionTaken = await this._sendKeySequence(
+          pid,
+          'plane',
+          [{ type: 'key', key: 'F', holdMs: 95 }],
+          `按键 F · 离开飞机（第 ${this._dropCommandCount} 次）`,
+          { phase: 'drop' }
+        );
+        this._lastActionAt = Date.now();
+        this._emitLog('[跳伞] 已发送 F 键离开飞机；后续会自动按 W 空中前移并跟随开伞。');
+      } catch (error) {
+        this._dropCommandCount = Math.max(0, this._dropCommandCount - 1);
+        this._emitLog(`发送跳伞按键失败：${error.message}`, 'warn');
+      }
+    } else if (!actionTaken && inAirNow && this._dropCommandCount > 0 && now - this._lastAirActionAt >= 550) {
+      const macro = policy.airMacro(this._airActionCount);
+      this._lastAirActionAt = now;
+      try {
+        actionTaken = await this._sendKeySequence(pid, 'plane', macro.actions, macro.label, {
+          phase: 'air',
+          tag: macro.tag
+        });
+        this._lastActionAt = Date.now();
+        this._airActionCount += 1;
+        if (this._airActionCount <= 2 || this._airActionCount % 5 === 0) {
+          this._emitLog(`[空中] 第 ${this._airActionCount} 次输入：${macro.label}。`);
+        }
+      } catch (error) {
+        this._emitLog(`发送空中移动输入失败：${error.message}`, 'warn');
+      }
+    }
+
+    // 4) 对局 / 训练场：优先响应屏幕中央的拾取等 F 提示，其余时间循环执行真实键鼠宏。
+    const groundNow = this._matchActive && this._groundMode && ['ingame', 'unknown'].includes(detected);
+    const interaction = groundNow ? stateMachine.findInteractionHint(frame) : null;
+
+    if (!actionTaken && groundNow && interaction && now - this._lastInteractionAt >= 1700) {
+      this._lastInteractionAt = now;
+      try {
+        actionTaken = await this._sendKeySequence(
+          pid,
+          detected,
+          [{ type: 'key', key: 'F', holdMs: 95 }],
+          `按键 F · ${interaction.text}`,
+          { phase: 'interact', prompt: interaction.text }
+        );
+        this._lastActionAt = Date.now();
+        this._interactionCount += 1;
+        this._emitLog(`[拾取/交互] 发现提示「${interaction.text}」→ 已发送 F（第 ${this._interactionCount} 次）。`);
+      } catch (error) {
+        this._emitLog(`发送拾取按键失败：${error.message}`, 'warn');
+      }
+    } else if (!actionTaken && groundNow && now - this._lastGroundActionAt >= 550) {
+      const macro = policy.groundMacro(this._groundActionIndex);
+      this._lastGroundActionAt = now;
+      const sequenceNo = this._groundActionCount + 1;
+      try {
+        actionTaken = await this._sendKeySequence(pid, detected, macro.actions, `对局动作 #${sequenceNo} · ${macro.label}`, {
+          phase: 'ground',
+          tag: macro.tag,
+          sequenceNo
+        });
+        this._lastActionAt = Date.now();
+        this._groundActionIndex += 1;
+        this._groundActionCount += 1;
+        if (sequenceNo <= 3 || sequenceNo % 8 === 0) {
+          this._emitLog(`[对局动作 #${sequenceNo}] ${macro.label}（累计拾取尝试 ${this._interactionCount} 次，空中输入 ${this._airActionCount} 次）。`);
+        }
+      } catch (error) {
+        this._emitLog(`执行对局动作 #${sequenceNo} 失败：${error.message}`, 'warn');
+      }
+    }
+
     let status = 'running';
     let message = `已连接 PUBG · PID ${pid}`;
-    if (detected === 'unknown' && stableState === 'unknown') {
-      status = 'running';
-      message = '已连接 PUBG，等待可识别的大厅/匹配/结算画面…';
-    } else if (detected === 'plane') {
-      message = '已进入载入/航班阶段，等待对局开始并自动结算…';
-    } else if (detected === 'ingame') {
-      message = '对局进行中，等待淘汰/结算画面（保持前台，不注入游戏）…';
+    if (detected === 'menu') {
+      message = '检测到系统菜单覆盖，正在按 Esc 返回对局…';
+    } else if (detected === 'spawner') {
+      message = '检测到训练场物品刷新器菜单，正在按 Esc 关闭并继续对局…';
+    } else if (detected === 'loading') {
+      message = '正在载入 / 连接对局，等待航班或对局 HUD…';
+    } else if (detected === 'plane' || (airGrace && this._dropCommandCount > 0)) {
+      message = this._dropCommandCount > 0
+        ? `航班/跳伞自动化中：已按 F 跳伞，空中移动输入 ${this._airActionCount} 次…`
+        : '已识别航班阶段，准备自动按 F 跳伞…';
+    } else if (detected === 'ingame' || (groundNow && this._groundMode)) {
+      message = `对局/训练场自动化进行中：动作宏 ${this._groundActionCount} 个，拾取尝试 ${this._interactionCount} 次，开火/转向/移动已由真实键鼠事件驱动。`;
     } else if (detected === 'queue') {
       message = '匹配队列中，自动确认进入对局…';
     } else if (detected === 'lobby') {
@@ -821,6 +951,10 @@ class PubgEngine extends EventEmitter {
         : '大厅已识别，等待定位下方「开始」按钮（不点击顶部导航）…';
     } else if (detected === 'result') {
       message = '结算画面已识别，自动返回大厅…';
+    } else if (detected === 'unknown' && stableState === 'unknown') {
+      message = this._groundMode
+        ? '对局 HUD 短暂未识别，沿用上一对局状态继续执行键鼠巡检…'
+        : '已连接 PUBG，等待可识别的大厅/匹配/结算画面…';
     }
     this._setStatus({
       status,
@@ -837,6 +971,7 @@ class PubgEngine extends EventEmitter {
     }
 
     const snapshotUrl = pathToFileUrlSafe(shot.path);
+    frameInfo.interaction = interaction ? interaction.text : null;
     this.emit('frame', { ...frameInfo, snapshotUrl, actionTaken });
     this._pruneSnapshots();
   }

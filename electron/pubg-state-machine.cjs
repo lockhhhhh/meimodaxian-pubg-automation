@@ -27,17 +27,44 @@ const STATE_RULES = [
     ]
   },
   {
+    state: 'menu',
+    patterns: [
+      /退出至桌面/, /离开游戏/, /按键指南/, /系统菜单/,
+      // Windows OCR 对低对比度大字偶发误识别：「系统菜单」→「一以菜单」。
+      /[一以]以?菜单/, /一以菜单/
+    ]
+  },
+  {
+    state: 'spawner',
+    patterns: [
+      // 训练场“物品刷新器”全屏菜单：包含灵敏度面板与套装按钮，避免被误当成普通对局 HUD。
+      /保存装备套装/, /读取装备套装/, /装备\s*3\s*级防具/
+    ]
+  },
+  {
+    state: 'loading',
+    patterns: [
+      /正在载入/, /载入中/, /正在加载/, /加载中/, /正在连接/, /连接中/,
+      /初始化中/, /登录中/
+    ]
+  },
+  {
     state: 'plane',
     patterns: [
-      /正在载入/, /载入中/, /正在加载/, /离开飞机/, /跟随跳伞/, /自动跳伞/,
-      /准备起飞/, /正在登上飞机/, /等待其他玩家/
+      /离开飞机/, /跳出飞机/, /跟随跳伞/, /自动跳伞/, /准备起飞/,
+      /正在登上飞机/, /登上飞机/, /等待其他玩家/
     ]
   },
   {
     state: 'ingame',
     patterns: [
-      /剩余\d+/, /存活\d+/, /剩余玩家/, /淘汰\d+/, /击倒\d+/,
-      /正在使用/, /能量饮料/, /急救包/, /绷带/, /止痛药/
+      // 真实客户端 HUD 常是「95 存活」「剩余 94」，OCR 也可能在数字后加标点。
+      /存\s*活\D{0,4}\d{1,3}/, /\d{1,3}\D{0,3}存\s*活/,
+      /剩\s*余\D{0,4}\d{1,3}/, /\d{1,3}\D{0,3}剩\s*余/,
+      /淘\s*汰\D{0,4}\d{1,3}/, /击\s*倒\D{0,4}\d{1,3}/,
+      // 训练场 / 街机模式 HUD（已用 2560×1440 真实截帧校验）。
+      /\d{1,3}\s*已加入/, /已加入/, /物品刷新器/, /治疗物品滚轮菜单/,
+      /正在使用(?:能量饮料|急救包|绷带|止痛药|医疗箱)/
     ]
   },
   {
@@ -55,6 +82,7 @@ const DEFAULT_TARGETS = {
   result: ['返回游戏大厅', '返回大厅', '返回主大厅', '再来一局', '继续', '返回', '确认'],
   plane: [],
   ingame: [],
+  spawner: [],
   unknown: []
 };
 
@@ -65,6 +93,7 @@ const STANDALONE_KEYWORDS = new Set([
 // PUBG 大厅顶部导航里也有「开始游戏」，真正提交匹配的是屏幕下方的黄色开始按钮。
 // 大厅动作只允许在画面下半区寻找，避免把顶部页签当成按钮点击。
 const LOBBY_ACTION_MIN_Y = 0.55;
+const INTERACTION_PATTERN = /拾取|捡起|捡取|装备|使用(?:医疗箱|急救包|绷带|能量饮料|止痛药)|打开|关门|开门|驾驶|乘坐|救援|补给|更换/;
 const HOTKEY_PREFIXED_STANDALONE = /^(?:按)?[a-z0-9]{1,4}(?:键)?$/;
 
 function asArray(value) {
@@ -167,6 +196,31 @@ function detectState(input) {
     if (rule.patterns.some((pattern) => pattern.test(full))) return rule.state;
   }
   return 'unknown';
+}
+
+/**
+ * 找出屏幕中下部由瞄准/靠近物体触发的交互提示（如「F 拾取」）。
+ * 屏幕右侧的药品/按键常驻列表不属于交互提示，避免在训练场或背包界面误按 F。
+ */
+function findInteractionHint(input) {
+  const frame = asFrame(input);
+  for (const line of frame.lines) {
+    const bounds = line.bounds;
+    if (!bounds || bounds.w <= 0 || bounds.h <= 0) continue;
+    const cx = bounds.x + bounds.w / 2;
+    const cy = bounds.y + bounds.h / 2;
+    if (cx < 0.18 || cx > 0.8 || cy < 0.32 || cy > 0.93) continue;
+    const compact = stripSpaces(line.norm);
+    if (compact.length > 36) continue;
+    if (!INTERACTION_PATTERN.test(compact)) continue;
+    return {
+      text: line.text,
+      nx: clamp01(cx),
+      ny: clamp01(cy),
+      bounds
+    };
+  }
+  return null;
 }
 
 function cleanStandalone(text) {
@@ -332,7 +386,10 @@ function describeState(state) {
   switch (state) {
     case 'lobby': return '大厅';
     case 'queue': return '匹配队列';
-    case 'plane': return '载入/航班';
+    case 'menu': return '系统菜单';
+    case 'spawner': return '物品刷新器菜单';
+    case 'loading': return '载入中';
+    case 'plane': return '航班/跳伞';
     case 'ingame': return '对局中';
     case 'result': return '结算画面';
     case 'unknown': return '等待画面';
@@ -348,6 +405,7 @@ module.exports = {
   detectState,
   findTargets,
   chooseTarget,
+  findInteractionHint,
   parseRewards,
   describeState
 };
