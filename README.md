@@ -56,7 +56,7 @@
 
 实现与发布说明见 [docs/UPDATE.md](docs/UPDATE.md)。默认发布仓库配置在 [assets/update-config.json](assets/update-config.json)，当前为 `lockhhhhh/meimodaxian-pubg-automation`。
 
-> **上线状态**：该仓库目前是空仓库（未提交、未推送、无 Release），因此真正公网检查更新前需要按 [docs/UPDATE.md](docs/UPDATE.md) 完成首次 `v1.0.0` Release 发布并确保仓库可匿名访问。本机已使用本地多镜像 HTTP 服务完成检查 → 选择线路 → 断线回退 → 下载 → 校验 → 缓存复用 → 确认安装 → IPC 退出的完整端到端验证，并实测了真实 NSIS 包的静默安装、损坏旧文件被覆盖还原、`--updated` 自动重启、配置保留与卸载清理。
+> **上线状态（已发布）**：源码与 `v1.0.0` Release 已推送到公开仓库 [lockhhhhh/meimodaxian-pubg-automation](https://github.com/lockhhhhh/meimodaxian-pubg-automation)。发布页为 [Releases · v1.0.0](https://github.com/lockhhhhh/meimodaxian-pubg-automation/releases/tag/v1.0.0)，已上传安装包、便携版、`latest.json` 与 `SHA256SUMS.txt`。公网清单 `releases/latest/download/latest.json` 匿名访问返回 HTTP 200，SHA-256 与本地一致；真实更新器以 `0.9.9` 向公网检查成功发现 `1.0.0` 并命中 GH Proxy 镜像。本机还使用本地多镜像 HTTP 服务完成了检查 → 选择线路 → 断线回退 → 下载 → 校验 → 缓存复用 → 确认安装 → IPC 退出的完整端到端验证，并实测了真实 NSIS 包的静默安装、损坏旧文件被覆盖还原、`--updated` 自动重启、配置保留与卸载清理。
 
 ## 连接机制与边界
 
@@ -145,7 +145,7 @@ npm run test:desktop:updater        # 真实 Electron + 本地镜像服务的更
 | 真实 NSIS 覆盖更新实测 | PASS：故意破坏临时安装中的旧 `resources\\app.asar` 后以 `/S --updated --force-run` 运行安装包；文件恢复为 593,370 字节且 SHA-256 与构建源一致；重新启动进程命令行带 `--updated`；既有用户数据保持不变 |
 | 真实 NSIS 默认安装 / 卸载实测 | PASS：安装到 `%LOCALAPPDATA%\\Programs\\meimodaxian-pubg-automation`，生成桌面/开始菜单快捷方式与卸载登记；静默卸载后目录、快捷方式和卸载项全部清理 |
 | 真实 PUBG 客户端 | 本机未安装/未运行 `TslGame.exe`，**未做真实对局收益验证**；仅完成同进程名、同窗口尺寸的合成窗口全链路验证。 |
-| 线上 GitHub Release 更新 | 仓库当前为空且为 private，未发布 Release；公网真实更新需完成首次发布后验证。离线/本地镜像的完整更新链路已全部通过。 |
+| 线上 GitHub Release 更新 | **通过**：仓库已公开并发布 `v1.0.0`；匿名访问公网 `latest.json` 返回 HTTP 200，1802 字节、SHA-256 `ff994658…6234f` 与本地一致；真实更新器以 `0.9.9` 检查公网成功发现 `1.0.0`（命中 GH Proxy 镜像），安装包公网 HEAD 返回 200，长度 122,042,006 字节。 |
 
 ### 最终产物校验（SHA-256）
 
