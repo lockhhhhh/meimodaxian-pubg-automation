@@ -83,6 +83,8 @@
 
 配置在 [assets/update-config.json](assets/update-config.json)，发布流程见 [docs/UPDATE.md](docs/UPDATE.md)。
 
+> **v1.0.2 上线状态**：源码已推送到公开仓库 `lockhhhhh/meimodaxian-pubg-automation`，Release `v1.0.2` 已发布安装包、便携版、`latest.json` 与 `SHA256SUMS.txt`。公网最新清单返回 `version=1.0.2`；真实更新器以 `currentVersion=1.0.1` 检查成功进入 `available`，命中 GH Proxy 镜像并匹配安装包大小 `122046705` 字节与 SHA-256 `f345ba82…0a96`。
+
 ## 桌面端与界面功能
 
 | 页面 | 内容 |
@@ -131,4 +133,13 @@ npm run test:packaged               # 对打包 EXE 执行真实冒烟检查
 - `npm run test:updater`：11 项通过，0 失败。
 - `npm run test:desktop`：11 项通过，0 失败。
 - `npm run test:desktop:updater`：9 项通过，0 失败。
-- v1.0.2 打包版冒烟、安装包静默安装与线上更新发布结果见本仓库 GitHub Release 与最新提交说明。
+- `npm run test:packaged`：7 项通过，0 失败（v1.0.2 便携版真实启动、版本桥接、引擎工作进程、截图、启停、零控制台错误、正常退出）。
+- v1.0.2 的 NSIS 安装包已构建并上传 GitHub Release；本轮未单独执行静默安装复测，安装器配置与已实测的 v1.0.1 相同。
+
+### v1.0.2 发布产物（SHA-256）
+
+```text
+MeimoDaxian-Setup-1.0.2.exe     122,046,705 bytes  f345ba82d192168c7a4c71524d042647ff4fff44c9e97de54d689aabd7340a96
+MeimoDaxian-1.0.2-portable.exe  110,889,062 bytes  04288873ef87a3bb9c06c03961546fab23d111edf820b2d19d06e383d09335aa
+latest.json                     1,739 bytes        d645a01235204fe7d6fd5d1dd1982551279606601589413a5c5606a57f8b2713
+```
