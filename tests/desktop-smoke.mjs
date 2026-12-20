@@ -207,7 +207,7 @@ try {
 
   await check('Electron 窗口与预加载桥接', async () => {
     const info = await evaluate(cdp, 'window.meimoDesktop.getAppInfo()');
-    assert(info && info.name === '魅魔大仙' && info.version === '1.0.0', `应用信息不符：${JSON.stringify(info)}`);
+    assert(info && info.name === '魅魔大仙' && info.version === '1.0.1', `应用信息不符：${JSON.stringify(info)}`);
     const initial = await evaluate(cdp, `(() => {
       const maxBtn = document.querySelector('#maxBtn');
       return {

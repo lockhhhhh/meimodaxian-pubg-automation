@@ -113,6 +113,60 @@ function makeShot(phase) {
     assert.equal(sm.chooseTarget(partial, 'result'), null);
   });
 
+  await test('真实大厅布局：排除顶部导航，优先点击左下角「F 开始」', () => {
+    const frame = sm.normalizeOcr(rawFrame(1708, 960, [
+      { text: '开始游戏', x: 560, y: 20, w: 150, h: 36 },
+      { text: '通行证', x: 720, y: 20, w: 70, h: 36 },
+      { text: '仓库', x: 810, y: 20, w: 54, h: 36 },
+      { text: 'F 开始', x: 52, y: 846, w: 300, h: 54 }
+    ]));
+    assert.equal(sm.detectState(frame), 'lobby');
+    const target = sm.chooseTarget(frame, 'lobby', { preferLower: true });
+    assert.ok(target, '应定位到左下角的开始按钮');
+    assert.equal(target.keyword, '开始');
+    assert.ok(target.nx < 0.2, `按钮应位于左侧，实际 nx=${target.nx}`);
+    assert.ok(target.ny > 0.88, `按钮应位于底部，实际 ny=${target.ny}`);
+
+    // Windows OCR 把按键提示拆成独立词时，也应计算「开始」二字的边界框。
+    const splitWords = {
+      width: 1708,
+      height: 960,
+      lines: [
+        { text: '开始游戏', words: [{ text: '开始游戏', x: 560, y: 20, w: 150, h: 36 }] },
+        { text: 'F 开始', words: [
+          { text: 'F', x: 60, y: 858, w: 26, h: 30 },
+          { text: '开始', x: 104, y: 850, w: 180, h: 42 }
+        ] }
+      ]
+    };
+    const splitTarget = sm.chooseTarget(splitWords, 'lobby', { preferLower: true });
+    assert.ok(splitTarget);
+    assert.equal(splitTarget.keyword, '开始');
+    assert.ok(splitTarget.nx < 0.2 && splitTarget.ny > 0.88);
+    assert.ok(Math.abs(splitTarget.ny - (850 + 21) / 960) < 0.001, '坐标应落在「开始」文字上而非按键提示 F 上');
+  });
+
+  await test('大厅只有顶部「开始游戏」与聊天长句时返回空目标，不误点导航', () => {
+    const topOnly = sm.normalizeOcr(rawFrame(1708, 960, [
+      { text: '开始游戏', x: 560, y: 20, w: 150, h: 36 },
+      { text: '仓库', x: 810, y: 20, w: 54, h: 36 },
+      { text: '我们开始吧', x: 1320, y: 882, w: 200, h: 34 }
+    ]));
+    assert.equal(sm.detectState(topOnly), 'lobby');
+    assert.equal(sm.chooseTarget(topOnly, 'lobby', { preferLower: true }), null);
+
+    // 屏幕下方同时识别到多个有效按钮时，位置更低的那个胜出，与关键词顺序无关。
+    const twoButtons = sm.normalizeOcr(rawFrame(1708, 960, [
+      { text: '开始游戏', x: 560, y: 20, w: 150, h: 36 },
+      { text: '开始匹配', x: 600, y: 640, w: 150, h: 42 },
+      { text: 'F 开始', x: 52, y: 846, w: 300, h: 54 }
+    ]));
+    const lowest = sm.chooseTarget(twoButtons, 'lobby', { preferLower: true });
+    assert.ok(lowest);
+    assert.equal(lowest.keyword, '开始');
+    assert.ok(lowest.ny > 0.88);
+  });
+
   await test('结算奖励解析并对缺失字段保持留空', () => {
     const parsed = sm.parseRewards(rawFrame(1280, 720, [
       '对局结算', '获得 BP 320', '通行证经验 1200', '生存经验 800', '击杀 2', '伤害 185', '当前等级 12'
@@ -230,6 +284,71 @@ function makeShot(phase) {
     assert.match(engine.statusInfo.message, /接近全黑/);
     engine.running = false;
     fs.rmSync(dataDir, { recursive: true, force: true });
+  });
+
+  await test('引擎 _tick：真实大厅布局只点左下角开始；仅顶部导航时告警且不点击', async () => {
+    const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mdsm-engine-lobby-'));
+    const engine = new PubgEngine({ dataDir, settings: { actionCooldownMs: 0, loopDelayMs: 1, maxSnapshots: 2 } });
+    const logs = [];
+    const inputs = [];
+    let mode = 'topOnly';
+    engine.on('log', (entry) => logs.push(entry));
+    engine._call = async (cmd, payload) => {
+      if (cmd === 'inspect') {
+        return {
+          alive: true, connected: true, exePath: 'C:\\PUBG\\TslGame.exe', windowTitle: 'PUBG',
+          clientWidth: 1708, clientHeight: 960
+        };
+      }
+      if (cmd === 'snapshot') {
+        const lines = mode === 'topOnly'
+          ? [
+              { text: '开始游戏', words: [{ text: '开始游戏', x: 560, y: 20, w: 150, h: 36 }] },
+              { text: '通行证', words: [{ text: '通行证', x: 720, y: 20, w: 70, h: 36 }] },
+              { text: '我们开始吧', words: [{ text: '我们开始吧', x: 1320, y: 882, w: 200, h: 34 }] }
+            ]
+          : [
+              { text: '开始游戏', words: [{ text: '开始游戏', x: 560, y: 20, w: 150, h: 36 }] },
+              { text: '通行证', words: [{ text: '通行证', x: 720, y: 20, w: 70, h: 36 }] },
+              { text: 'F 开始', words: [
+                { text: 'F', x: 60, y: 858, w: 26, h: 30 },
+                { text: '开始', x: 104, y: 850, w: 180, h: 42 }
+              ] }
+            ];
+        return {
+          width: 1708, height: 960, brightness: 112, foreground: true,
+          path: path.join(os.tmpdir(), 'fake-lobby.png'),
+          ocr: { available: true, text: lines.map((line) => line.text).join(' '), lines }
+        };
+      }
+      if (cmd === 'input') { inputs.push(payload); return { executed: payload.actions.length }; }
+      throw new Error(`unexpected cmd ${cmd}`);
+    };
+    engine.running = true;
+    engine._runToken = 12;
+    engine.attachedPid = 4321;
+    const token = 12;
+
+    try {
+      await engine._tick(token);
+      assert.equal(inputs.length, 0, '只有顶部导航时不应发送任何点击');
+      assert.equal(engine.latestFrame.target, null);
+      assert.match(engine.statusInfo.message, /等待定位下方「开始」按钮/);
+      assert.ok(logs.some((entry) => entry.level === 'warn' && /下半屏未定位到可点击/.test(entry.message)), '应输出定位失败告警');
+
+      mode = 'full';
+      await engine._tick(token);
+      assert.equal(inputs.length, 1, '出现左下角按钮后应发送一次点击');
+      const click = inputs[0].actions[0];
+      assert.equal(click.type, 'click');
+      assert.ok(click.nx < 0.2 && click.ny > 0.88, `应点击左下角，实际 (${click.nx}, ${click.ny})`);
+      assert.equal(engine.stats.lastAction.keyword, '开始');
+      assert.match(logs.at(-1).message, /定位「开始」→ 已点击/);
+      assert.match(engine.statusInfo.message, /正在点击下方开始按钮/);
+    } finally {
+      engine.running = false;
+      fs.rmSync(dataDir, { recursive: true, force: true });
+    }
   });
 
   await test('真实 PowerShell 工作进程：ping 与 probe 可往返通信', async () => {

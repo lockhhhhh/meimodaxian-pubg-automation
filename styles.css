@@ -3130,6 +3130,11 @@ textarea:focus {
   line-height: 1;
 }
 
+.version-badge.old {
+  background: color-mix(in srgb, var(--ink-soft) 12%, #ffffff);
+  color: var(--muted);
+}
+
 .version-date {
   margin-left: auto;
   color: #948c8d;

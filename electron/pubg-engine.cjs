@@ -703,6 +703,14 @@ class PubgEngine extends EventEmitter {
     let target = stateMachine.chooseTarget(frame, detected, { preferLower: true });
     // 结算界面先确认两帧稳定并完成奖励统计，再点击返回，避免只出现一帧就被切走导致漏记。
     if (detected === 'result' && stableState !== 'result') target = null;
+    if (detected === 'lobby' && !target) {
+      this._logThrottled(
+        'lobby-target-missing',
+        8000,
+        '大厅已识别，但下半屏未定位到可点击的「开始 / 开始游戏」按钮；本帧不发送点击（不会点击顶部导航「开始游戏」）。请确认游戏大厅完整可见、未被最小化或遮挡。',
+        'warn'
+      );
+    }
     const targets = target ? [target] : [];
     const frameInfo = {
       path: shot.path,
@@ -808,7 +816,9 @@ class PubgEngine extends EventEmitter {
     } else if (detected === 'queue') {
       message = '匹配队列中，自动确认进入对局…';
     } else if (detected === 'lobby') {
-      message = '大厅已识别，自动开始匹配…';
+      message = target
+        ? '大厅已识别，正在点击下方开始按钮进入匹配…'
+        : '大厅已识别，等待定位下方「开始」按钮（不点击顶部导航）…';
     } else if (detected === 'result') {
       message = '结算画面已识别，自动返回大厅…';
     }

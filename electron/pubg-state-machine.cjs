@@ -62,6 +62,11 @@ const STANDALONE_KEYWORDS = new Set([
   '开始', '准备', '接受', '确认', '确定', '继续', '返回'
 ]);
 
+// PUBG 大厅顶部导航里也有「开始游戏」，真正提交匹配的是屏幕下方的黄色开始按钮。
+// 大厅动作只允许在画面下半区寻找，避免把顶部页签当成按钮点击。
+const LOBBY_ACTION_MIN_Y = 0.55;
+const HOTKEY_PREFIXED_STANDALONE = /^(?:按)?[a-z0-9]{1,4}(?:键)?$/;
+
 function asArray(value) {
   if (value == null) return [];
   return Array.isArray(value) ? value : [value];
@@ -169,6 +174,17 @@ function cleanStandalone(text) {
 }
 
 /**
+ * 独立按钮词默认要求整行等于关键词；同时允许带一个很短的手柄/键盘提示前缀，
+ * 例如截图中的「F 开始」「按 F 开始」「Esc 返回」。带聊天内容的长行不会被误当成按钮。
+ */
+function matchesStandalone(cleaned, keywordNorm) {
+  if (cleaned === keywordNorm) return true;
+  if (!cleaned.endsWith(keywordNorm)) return false;
+  const prefix = cleaned.slice(0, -keywordNorm.length);
+  return HOTKEY_PREFIXED_STANDALONE.test(prefix);
+}
+
+/**
  * 在一行 OCR 文本里找出关键词覆盖的字词边界框。
  * Windows OCR 会在汉字之间插入空格，内部统一去掉空格后匹配。
  */
@@ -208,7 +224,7 @@ function findTargets(input, keywords, options = {}) {
       let bounds = null;
       if (standalone) {
         const cleaned = cleanStandalone(line.norm);
-        if (cleaned !== keywordNorm) continue;
+        if (!matchesStandalone(cleaned, keywordNorm)) continue;
         bounds = locateInLine(line, keyword);
       } else {
         bounds = locateInLine(line, keyword);
@@ -245,7 +261,15 @@ function chooseTarget(input, state, options = {}) {
   const keywordMap = options.keywords || DEFAULT_TARGETS;
   const keywords = keywordMap[state] || [];
   if (!keywords.length) return null;
-  const targets = findTargets(input, keywords, options);
+  const requestedYMin = options.yMin == null ? 0 : Number(options.yMin);
+  const yMin = state === 'lobby'
+    ? Math.max(Number.isFinite(requestedYMin) ? requestedYMin : 0, LOBBY_ACTION_MIN_Y)
+    : (Number.isFinite(requestedYMin) ? requestedYMin : 0);
+  const targets = findTargets(input, keywords, { ...options, yMin });
+  if (state === 'lobby' && targets.length > 1) {
+    // 跨关键词比较位置：真实按钮在左下/下方，永远优先屏幕位置更低的候选。
+    targets.sort((a, b) => (b.ny - a.ny) || (b.score - a.score));
+  }
   return targets[0] || null;
 }
 

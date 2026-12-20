@@ -158,7 +158,7 @@ try {
       hotkeys: await window.meimoDesktop.getRegisteredHotkeys()
     }))()`);
     assert(info.bridge && info.platform === 'win32', `预加载桥接异常：${JSON.stringify(info)}`);
-    assert(info.app.packaged === true && info.app.version === '1.0.0', `应用信息异常：${JSON.stringify(info.app)}`);
+    assert(info.app.packaged === true && info.app.version === '1.0.1', `应用信息异常：${JSON.stringify(info.app)}`);
     assert(info.brand === '魅魔大仙', `品牌应为“魅魔大仙”，实际 ${info.brand}`);
     assert(info.hotkeys.length === 6, `默认全局热键数量异常：${JSON.stringify(info.hotkeys)}`);
     const removedLicense = await evaluate(cdp, `Boolean(document.querySelector('#licenseFooter')) || document.querySelector('.sidebar').innerText.includes('授权有效')`);

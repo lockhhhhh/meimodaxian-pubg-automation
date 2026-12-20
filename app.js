@@ -18,7 +18,7 @@
   const STORAGE_KEY = 'meimodaxian-ui-v1';
   const MAX_ACCOUNTS = 8;
   const APP_NAME = '魅魔大仙';
-  const APP_VERSION = 'v1.0.0';
+  const APP_VERSION = 'v1.0.1';
   // Electron 预加载脚本会注入 window.meimoDesktop；普通浏览器中为 null。
   const desktop = window.meimoDesktop && window.meimoDesktop.isDesktop === true ? window.meimoDesktop : null;
   if (desktop) document.documentElement.classList.add('is-desktop');
@@ -97,12 +97,12 @@
       id: 'notice-4',
       kind: '更新',
       kindKey: 'update',
-      title: 'v1.0.0 版本更新一览',
-      summary: '接入 PUBG 外部自动化引擎，新增实时画面预览与 OCR 自动流程。',
+      title: 'v1.0.1 版本更新一览',
+      summary: '修复大厅误点顶部导航导致卡住的问题，改为识别并点击左下方开始按钮。',
       date: '2026-12-20',
       content: [
-        '<p>v1.0.0 已发布，全项目版本号统一为 v1.0.0，并接入真实 PUBG 外部自动化流程。</p>',
-        '<ul><li><strong>新增：</strong>自动发现并连接 TslGame.exe，实时预览游戏画面与当前识别状态。</li><li><strong>新增：</strong>Windows OCR 驱动的自动匹配、进入对局、结算返回大厅循环，并记录实际识别到的奖励。</li><li><strong>新增：</strong>在线更新中心，支持 GitHub 多镜像线路检查、下载、SHA-256 校验与静默覆盖安装。</li><li><strong>优化：</strong>工具页截图测试改为真实抓取游戏窗口；移除侧栏旧版授权信息展示。</li></ul>',
+        '<p>v1.0.1 已发布，重点修复真实 PUBG 大厅中“识别到大屏但一直卡着”的问题。</p>',
+        '<ul><li><strong>修复：</strong>大厅动作只在屏幕下半区寻找按钮，不再选中顶部导航栏的「开始游戏」。</li><li><strong>修复：</strong>多个候选按钮同时出现时优先屏幕位置最低的按钮；兼容左下角「F 开始」「按 F 开始」「开始」等 OCR 文本。</li><li><strong>优化：</strong>未识别到下方开始按钮时在运行日志中给出明确提示并跳过点击，避免误点。</li></ul>',
         '<p>你可以在「更新日志」页面查看完整版本记录。</p>'
       ]
     }

@@ -64,7 +64,7 @@
    - `latest.json` 在 `releases/latest/download/latest.json` 可匿名访问；
    - 将 `assets/update-config.json` 的 `repository` 与 `manifest` 改成实际仓库地址后重新打包。
 
-7. 使用本机已验证的构建产物发布（推荐，也是 `v1.0.0` 首次发布采用的方式）：
+7. 使用本机已验证的构建产物发布（推荐，`v1.0.0` 与 `v1.0.1` 均采用的方式）：
 
    ```powershell
    gh release create v1.0.1 `
@@ -85,7 +85,7 @@
    git push origin v1.0.1
    ```
 
-   工作流会校验 `GITHUB_REF_NAME == v${package.json.version}`、运行回归、重新构建应用并创建 Release，上传安装包、`latest.json` 与 `SHA256SUMS.txt`。该工作流模板尚未在 GitHub 托管 runner 上实际执行，首次启用时建议在 Actions 页面确认结果；`v1.0.0` 使用上一步的本机产物手工发布。
+   工作流会校验 `GITHUB_REF_NAME == v${package.json.version}`、运行回归、重新构建应用并创建 Release，上传安装包、`latest.json` 与 `SHA256SUMS.txt`。该工作流模板尚未在 GitHub 托管 runner 上实际执行，首次启用时建议在 Actions 页面确认结果；`v1.0.0` 与 `v1.0.1` 使用上一步的本机产物手工发布。
 
 ## 4. 本地验证
 
